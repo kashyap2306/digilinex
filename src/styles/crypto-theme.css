@@ -1,0 +1,414 @@
+/* Crypto Theme Styles */
+:root {
+  --gradient-primary: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+  --gradient-secondary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  --gradient-accent: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  --gradient-success: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+  --gradient-warning: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+  --gradient-danger: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+  
+  --color-primary: #00d4ff;
+  --color-secondary: #7c3aed;
+  --color-accent: #f59e0b;
+  --color-success: #10b981;
+  --color-warning: #f59e0b;
+  --color-danger: #ef4444;
+  
+  --bg-dark: #0f0f23;
+  --bg-darker: #0a0a1a;
+  --bg-card: rgba(255, 255, 255, 0.05);
+  --bg-card-hover: rgba(255, 255, 255, 0.1);
+  
+  --text-primary: #ffffff;
+  --text-secondary: #a1a1aa;
+  --text-muted: #71717a;
+  
+  --border-color: rgba(255, 255, 255, 0.1);
+  --border-accent: rgba(0, 212, 255, 0.3);
+}
+
+/* Crypto Card Component */
+.crypto-card {
+  background: rgba(15, 15, 35, 0.8);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+.crypto-card:hover {
+  background: rgba(15, 15, 35, 0.9);
+  border-color: rgba(0, 212, 255, 0.3);
+  transform: translateY(-2px);
+  transition: all 0.3s ease;
+}
+
+/* Gradient Text */
+.gradient-text {
+  background: linear-gradient(135deg, #00d4ff 0%, #7c3aed 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Crypto Button */
+.crypto-btn {
+  background: linear-gradient(135deg, #00d4ff 0%, #7c3aed 100%);
+  border: none;
+  border-radius: 12px;
+  color: white;
+  font-weight: 600;
+  padding: 12px 24px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.crypto-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(0, 212, 255, 0.4);
+}
+
+.crypto-btn:active {
+  transform: translateY(0);
+}
+
+/* Crypto Input */
+.crypto-input {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  color: white;
+  padding: 12px 16px;
+  font-size: 14px;
+  transition: all 0.3s ease;
+}
+
+.crypto-input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.1);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.crypto-input::placeholder {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+/* Animation Classes */
+.animate-fade-in {
+  animation: fadeIn 0.5s ease-in-out;
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.6s ease-out;
+}
+
+.animate-slide-in-left {
+  animation: slideInLeft 0.5s ease-out;
+}
+
+.animate-slide-in-right {
+  animation: slideInRight 0.5s ease-out;
+}
+
+.animate-bounce-in {
+  animation: bounceIn 0.8s ease-out;
+}
+
+.animate-pulse-glow {
+  animation: pulseGlow 2s ease-in-out infinite;
+}
+
+/* Keyframes */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes bounceIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+  70% {
+    transform: scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    box-shadow: 0 0 20px rgba(0, 212, 255, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 40px rgba(0, 212, 255, 0.8);
+  }
+}
+
+/* Scrollbar Styling */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, #00d4ff 0%, #7c3aed 100%);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(135deg, #00b8e6 0%, #6d28d9 100%);
+}
+
+/* Responsive Grid System */
+.crypto-grid {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.crypto-grid-1 { grid-template-columns: 1fr; }
+.crypto-grid-2 { grid-template-columns: repeat(2, 1fr); }
+.crypto-grid-3 { grid-template-columns: repeat(3, 1fr); }
+.crypto-grid-4 { grid-template-columns: repeat(4, 1fr); }
+
+/* Desktop-specific improvements */
+@media (min-width: 1024px) {
+  .crypto-dashboard {
+    padding: 2rem 3rem;
+  }
+  
+  .crypto-card {
+    padding: 2rem;
+  }
+  
+  .crypto-grid {
+    gap: 2rem;
+  }
+  
+  .crypto-grid-2 {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2rem;
+  }
+  
+  .crypto-grid-3 {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+  }
+  
+  .crypto-grid-4 {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2rem;
+  }
+  
+  .crypto-grid-auto {
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+  }
+  
+  .crypto-grid-responsive {
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+  }
+  
+  .dashboard-content {
+    max-width: none;
+    padding: 2rem;
+  }
+  
+  .sidebar-desktop {
+    position: static !important;
+    transform: translateX(0) !important;
+    z-index: auto !important;
+  }
+  
+  .main-content-desktop {
+    margin-left: 0;
+    width: calc(100% - 288px);
+  }
+}
+
+/* Extra large screens (1366px and up) */
+@media (min-width: 1366px) {
+  .crypto-dashboard {
+    padding: 2.5rem 4rem;
+  }
+  
+  .crypto-card {
+    padding: 2.5rem;
+  }
+  
+  .crypto-grid {
+    gap: 2.5rem;
+  }
+  
+  .crypto-grid-2 {
+    gap: 2.5rem;
+  }
+  
+  .crypto-grid-3 {
+    gap: 2.5rem;
+  }
+  
+  .crypto-grid-4 {
+    gap: 2.5rem;
+  }
+  
+  .crypto-grid-auto {
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 2.5rem;
+  }
+  
+  .crypto-grid-xl {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2.5rem;
+  }
+  
+  .dashboard-content {
+    padding: 2.5rem;
+  }
+}
+
+/* Ultra wide screens (1920px and up) */
+@media (min-width: 1920px) {
+  .crypto-dashboard {
+    padding: 3rem 5rem;
+  }
+  
+  .crypto-card {
+    padding: 3rem;
+  }
+  
+  .crypto-grid {
+    gap: 3rem;
+  }
+  
+  .crypto-grid-2 {
+    gap: 3rem;
+  }
+  
+  .crypto-grid-3 {
+    gap: 3rem;
+  }
+  
+  .crypto-grid-4 {
+    gap: 3rem;
+  }
+  
+  .crypto-grid-auto {
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: 3rem;
+  }
+  
+  .crypto-grid-5 {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 3rem;
+  }
+  
+  .crypto-grid-6 {
+    grid-template-columns: repeat(6, 1fr);
+    gap: 3rem;
+  }
+  
+  .crypto-grid-2xl {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 3rem;
+  }
+  
+  .dashboard-content {
+    padding: 3rem;
+    max-width: 1800px;
+    margin: 0 auto;
+  }
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+  .crypto-grid {
+    grid-template-columns: 1fr !important;
+    gap: 1rem;
+  }
+  
+  .crypto-card {
+    border-radius: 12px;
+  }
+  
+  .crypto-btn {
+    padding: 10px 20px;
+    font-size: 14px;
+  }
+}
+
+/* Animation Delays */
+.animation-delay-100 { animation-delay: 0.1s; }
+.animation-delay-200 { animation-delay: 0.2s; }
+.animation-delay-300 { animation-delay: 0.3s; }
+.animation-delay-400 { animation-delay: 0.4s; }
+.animation-delay-500 { animation-delay: 0.5s; }
+.animation-delay-1000 { animation-delay: 1s; }
+.animation-delay-2000 { animation-delay: 2s; }
+.animation-delay-4000 { animation-delay: 4s; }
+
+/* Utility Classes */
+.backdrop-blur-strong {
+  backdrop-filter: blur(20px);
+}
+
+.glass-effect {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.glow-effect {
+  box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+}
+
+.glow-effect:hover {
+  box-shadow: 0 0 30px rgba(0, 212, 255, 0.5);
+}
