@@ -59,8 +59,8 @@ const DashboardLayout = ({ children }) => {
 
           {/* Desktop-optimized content container */}
           <main className="flex-1 pt-16 overflow-y-auto">
-            <div className="w-full px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
-              <div className="w-full max-w-none mx-auto">
+            <div className="w-full px-0 sm:px-2 lg:px-4 py-4 lg:py-6">
+              <div className="w-full max-w-none">
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}

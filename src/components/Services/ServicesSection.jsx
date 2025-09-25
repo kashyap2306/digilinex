@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { 
   CurrencyDollarIcon,
@@ -10,7 +10,8 @@ import {
   ShieldCheckIcon,
   ChartBarIcon,
   LinkIcon,
-  ClipboardDocumentIcon
+  ClipboardDocumentIcon,
+  MagnifyingGlassIcon
 } from '@heroicons/react/24/outline';
 import ServiceOrderForm from './ServiceOrderForm';
 import AffiliateProgramPopup from '../Popups/AffiliateProgramPopup';
@@ -20,6 +21,7 @@ const ServicesSection = ({ user, isAffiliateApproved = false, isSidebarOpen }) =
   const [orderFormOpen, setOrderFormOpen] = useState(false);
   const [selectedService, setSelectedService] = useState(null);
   const [affiliatePopupOpen, setAffiliatePopupOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
 
   const services = [
     {
@@ -104,6 +106,19 @@ const ServicesSection = ({ user, isAffiliateApproved = false, isSidebarOpen }) =
     }
   ];
 
+  // Filter services based on search term
+  const filteredServices = useMemo(() => {
+    if (!searchTerm.trim()) return services;
+    
+    return services.filter(service =>
+      service.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      service.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      service.features.some(feature => 
+        feature.toLowerCase().includes(searchTerm.toLowerCase())
+      )
+    );
+  }, [searchTerm]);
+
   const generateReferralLink = (serviceId) => {
     if (!user || !isAffiliateApproved) return null;
     return `https://digilinex.com/services/${serviceId}?ref=${user.id}`;
@@ -136,26 +151,39 @@ const ServicesSection = ({ user, isAffiliateApproved = false, isSidebarOpen }) =
     <div className="space-y-8">
       {/* Header */}
       <div className="text-center">
-        <h2 className="text-3xl font-bold crypto-text-gradient mb-4">
+        <h2 className="text-2xl sm:text-3xl font-bold crypto-text-gradient mb-4">
           Our Services
         </h2>
-        <p className="text-gray-400 max-w-2xl mx-auto">
+        <p className="text-gray-400 max-w-2xl mx-auto text-sm sm:text-base">
           Comprehensive digital solutions to transform your business. From blockchain development to mobile apps, 
           we deliver cutting-edge technology solutions.
         </p>
       </div>
 
+      {/* Search Bar */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5 }}
+        className="max-w-md mx-auto"
+      >
+        <div className="relative">
+          <MagnifyingGlassIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+          <input
+            type="text"
+            placeholder="Search services..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="w-full pl-10 pr-4 py-3 bg-gray-800/50 backdrop-blur-md border border-gray-700 
+                     rounded-xl text-white placeholder-gray-400 focus:outline-none focus:border-cyan-400 
+                     focus:ring-2 focus:ring-cyan-400/20 transition-all duration-300"
+          />
+        </div>
+      </motion.div>
+
       {/* Services Grid */}
-      <div className={`grid gap-4 ${
-        // Mobile: Always 2 columns
-        'grid-cols-2 ' +
-        // Desktop: 4 columns when sidebar closed, 3 when open
-        (isSidebarOpen 
-          ? 'lg:grid-cols-3' 
-          : 'lg:grid-cols-4'
-        )
-      }`}>
-        {services.map((service, index) => (
+      <div className="grid gap-4 sm:gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+        {filteredServices.map((service, index) => (
           <motion.div
             key={service.id}
             initial={{ opacity: 0, y: 20 }}
@@ -177,47 +205,47 @@ const ServicesSection = ({ user, isAffiliateApproved = false, isSidebarOpen }) =
             />
             
             {/* Service Icon & Title */}
-            <div className="p-4 relative z-10">
+            <div className="p-4 sm:p-6 relative z-10">
               <motion.div 
-                className={`w-10 h-10 rounded-lg bg-gradient-to-r ${service.gradient} p-2 mb-3`}
+                className={`w-12 h-12 sm:w-14 sm:h-14 rounded-lg bg-gradient-to-r ${service.gradient} p-2 sm:p-3 mb-4`}
                 whileHover={{ 
                   scale: 1.1, 
                   rotate: 5,
                   transition: { duration: 0.2 }
                 }}
               >
-                <service.icon className="w-6 h-6 text-white" />
+                <service.icon className="w-full h-full text-white" />
               </motion.div>
               
-              <h3 className="text-base font-semibold text-white mb-2 line-clamp-2 group-hover:text-cyan-300 transition-colors duration-300">
+              <h3 className="text-lg sm:text-xl font-semibold text-white mb-3 line-clamp-2 group-hover:text-cyan-300 transition-colors duration-300">
                 {service.title}
               </h3>
               
-              <p className="text-gray-400 text-xs mb-3 line-clamp-2 group-hover:text-gray-300 transition-colors duration-300">
+              <p className="text-gray-400 text-sm mb-4 line-clamp-3 group-hover:text-gray-300 transition-colors duration-300">
                 {service.description}
               </p>
 
               {/* Price */}
               <motion.div 
-                className="text-cyan-400 font-semibold mb-3 text-sm"
+                className="text-cyan-400 font-semibold mb-4 text-base sm:text-lg"
                 whileHover={{ scale: 1.05 }}
               >
                 {service.price}
               </motion.div>
 
               {/* Features - Compact */}
-              <div className="space-y-1 mb-4">
+              <div className="space-y-2 mb-6">
                 {service.features.slice(0, 3).map((feature, idx) => (
                   <motion.div 
                     key={idx} 
-                    className="flex items-center text-xs text-gray-300"
+                    className="flex items-center text-sm text-gray-300"
                     initial={{ opacity: 0, x: -10 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: (index * 0.1) + (idx * 0.05) }}
                     whileHover={{ x: 5, transition: { duration: 0.2 } }}
                   >
                     <motion.div 
-                      className="w-1 h-1 bg-cyan-400 rounded-full mr-2 flex-shrink-0"
+                      className="w-2 h-2 bg-cyan-400 rounded-full mr-3 flex-shrink-0"
                       whileHover={{ scale: 1.5 }}
                     />
                     <span className="truncate">{feature}</span>
@@ -226,11 +254,11 @@ const ServicesSection = ({ user, isAffiliateApproved = false, isSidebarOpen }) =
               </div>
 
               {/* Action Buttons */}
-              <div className="space-y-2">
+              <div className="space-y-3">
                 {/* Get Service Button */}
                 <motion.button 
                   onClick={() => handleOrderService(service)}
-                  className="w-full btn-crypto-primary text-xs py-2 relative overflow-hidden"
+                  className="w-full btn-crypto-primary text-sm sm:text-base py-3 relative overflow-hidden"
                   whileHover={{ 
                     scale: 1.02,
                     boxShadow: "0 10px 25px rgba(6, 182, 212, 0.3)"
@@ -254,12 +282,12 @@ const ServicesSection = ({ user, isAffiliateApproved = false, isSidebarOpen }) =
                 {/* Referral Link Section - Only show if affiliate approved */}
                 {isAffiliateApproved && (
                   <motion.div 
-                    className="space-y-2"
+                    className="space-y-3"
                     initial={{ opacity: 0, height: 0 }}
                     animate={{ opacity: 1, height: "auto" }}
                     transition={{ duration: 0.3 }}
                   >
-                    <div className="flex items-center justify-between text-xs">
+                    <div className="flex items-center justify-between text-sm">
                       <span className="text-gray-400">Commission:</span>
                       <motion.span 
                         className="text-green-400 font-semibold"
@@ -271,8 +299,8 @@ const ServicesSection = ({ user, isAffiliateApproved = false, isSidebarOpen }) =
                     
                     <motion.button
                       onClick={() => copyReferralLink(service.id)}
-                      className="w-full flex items-center justify-center space-x-1 px-2 py-1.5 
-                               bg-gray-800 hover:bg-gray-700 rounded-lg transition-colors text-xs"
+                      className="w-full flex items-center justify-center space-x-2 px-3 py-2.5 
+                               bg-gray-800 hover:bg-gray-700 rounded-lg transition-colors text-sm"
                       whileHover={{ 
                         scale: 1.02,
                         backgroundColor: "rgb(55, 65, 81)"
@@ -284,9 +312,9 @@ const ServicesSection = ({ user, isAffiliateApproved = false, isSidebarOpen }) =
                         transition={{ duration: 0.5 }}
                       >
                         {copiedLink === service.id ? (
-                          <ClipboardDocumentIcon className="w-3 h-3 text-green-400" />
+                          <ClipboardDocumentIcon className="w-4 h-4 text-green-400" />
                         ) : (
-                          <LinkIcon className="w-3 h-3 text-gray-400" />
+                          <LinkIcon className="w-4 h-4 text-gray-400" />
                         )}
                       </motion.div>
                       <motion.span 
@@ -303,7 +331,7 @@ const ServicesSection = ({ user, isAffiliateApproved = false, isSidebarOpen }) =
                 {/* Affiliate Status Message */}
                 {!isAffiliateApproved && user && (
                   <motion.div 
-                    className="text-xs text-gray-500 text-center"
+                    className="text-sm text-gray-500 text-center"
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     transition={{ delay: 0.5 }}
@@ -327,7 +355,7 @@ const ServicesSection = ({ user, isAffiliateApproved = false, isSidebarOpen }) =
             scale: 1.02,
             transition: { duration: 0.3 }
           }}
-          className="crypto-card p-8 text-center border-cyan-400/30 relative overflow-hidden"
+          className="crypto-card p-6 sm:p-8 text-center border-cyan-400/30 relative overflow-hidden"
         >
           {/* Background gradient overlay */}
           <motion.div
@@ -338,14 +366,14 @@ const ServicesSection = ({ user, isAffiliateApproved = false, isSidebarOpen }) =
           
           <div className="max-w-2xl mx-auto relative z-10">
             <motion.h3 
-              className="text-2xl font-bold crypto-text-gradient mb-4"
+              className="text-xl sm:text-2xl font-bold crypto-text-gradient mb-4"
               whileHover={{ scale: 1.05 }}
               transition={{ duration: 0.2 }}
             >
               💰 Become an Affiliate Partner
             </motion.h3>
             <motion.p 
-              className="text-gray-400 mb-6"
+              className="text-gray-400 mb-6 text-sm sm:text-base"
               initial={{ opacity: 0.8 }}
               whileHover={{ opacity: 1 }}
               transition={{ duration: 0.2 }}
@@ -354,7 +382,7 @@ const ServicesSection = ({ user, isAffiliateApproved = false, isSidebarOpen }) =
               Get your unique referral links and start earning today!
             </motion.p>
             
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
               {[
                 { value: "20-30%", label: "Commission Rate", color: "text-green-400" },
                 { value: "$0", label: "Joining Fee", color: "text-cyan-400" },
@@ -373,18 +401,18 @@ const ServicesSection = ({ user, isAffiliateApproved = false, isSidebarOpen }) =
                   }}
                 >
                   <motion.div 
-                    className={`text-2xl font-bold ${stat.color} mb-1`}
+                    className={`text-xl sm:text-2xl font-bold ${stat.color} mb-1`}
                     whileHover={{ scale: 1.2 }}
                   >
                     {stat.value}
                   </motion.div>
-                  <div className="text-sm text-gray-400">{stat.label}</div>
+                  <div className="text-xs sm:text-sm text-gray-400">{stat.label}</div>
                 </motion.div>
               ))}
             </div>
 
             <motion.button 
-              className="btn-crypto-primary px-8 py-3 relative overflow-hidden"
+              className="btn-crypto-primary px-6 sm:px-8 py-3 text-sm sm:text-base relative overflow-hidden"
               onClick={() => setAffiliatePopupOpen(true)}
               whileHover={{ 
                 scale: 1.05,
@@ -410,7 +438,7 @@ const ServicesSection = ({ user, isAffiliateApproved = false, isSidebarOpen }) =
       )}
 
       {/* Stats Section */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[
           { value: "500+", label: "Projects Completed", color: "text-cyan-400" },
           { value: "98%", label: "Client Satisfaction", color: "text-green-400" },
@@ -419,7 +447,7 @@ const ServicesSection = ({ user, isAffiliateApproved = false, isSidebarOpen }) =
         ].map((stat, index) => (
           <motion.div 
             key={index}
-            className="crypto-card p-4 text-center relative overflow-hidden"
+            className="crypto-card p-4 sm:p-6 text-center relative overflow-hidden"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.8 + (index * 0.1) }}
@@ -443,7 +471,7 @@ const ServicesSection = ({ user, isAffiliateApproved = false, isSidebarOpen }) =
             />
             
             <motion.div 
-              className={`text-2xl font-bold ${stat.color} mb-1 relative z-10`}
+              className={`text-xl sm:text-2xl font-bold ${stat.color} mb-1 relative z-10`}
               whileHover={{ 
                 scale: 1.2,
                 transition: { duration: 0.2 }
@@ -452,7 +480,7 @@ const ServicesSection = ({ user, isAffiliateApproved = false, isSidebarOpen }) =
               {stat.value}
             </motion.div>
             <motion.div 
-              className="text-sm text-gray-400 relative z-10"
+              className="text-xs sm:text-sm text-gray-400 relative z-10"
               whileHover={{ color: "rgb(209, 213, 219)" }}
               transition={{ duration: 0.2 }}
             >

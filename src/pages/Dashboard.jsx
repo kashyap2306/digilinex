@@ -16,7 +16,7 @@ import NewsFeedWidget from '../components/Dashboard/NewsFeedWidget';
 import ResponsiveGrid from '../components/Dashboard/ResponsiveGrid';
 import TouchOptimizedCard from '../components/Dashboard/TouchOptimizedCard';
 import CalendarWidget from '../components/Dashboard/CalendarWidget';
-import AdvancedAnalytics from '../components/Dashboard/AdvancedAnalytics';
+
 import ServicesSection from '../components/Services/ServicesSection';
 import '../styles/crypto-theme.css';
 
@@ -407,13 +407,13 @@ const Dashboard = ({ isSidebarOpen }) => {
           </div>
         </div>
       ) : (
-      <div className="space-y-6 sm:space-y-8 px-4 sm:px-6 lg:px-0">
+      <div className="space-y-4 sm:space-y-6 px-0 sm:px-2 lg:px-4">
         {/* Welcome Section */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="text-center lg:text-left px-4 sm:px-0"
+          className="text-center lg:text-left px-0 sm:px-2"
         >
           <h1 className="text-2xl sm:text-3xl lg:text-4xl xl:text-5xl font-bold bg-gradient-to-r from-cyan-400 via-purple-400 to-pink-400 bg-clip-text text-transparent mb-4">
             Welcome back, {currentUser?.displayName || 'User'}!
@@ -442,11 +442,6 @@ const Dashboard = ({ isSidebarOpen }) => {
             />
           ))}
         </motion.div>
-
-        {/* Charts and Analytics */}
-        <div className="mb-8">
-          <AdvancedAnalytics />
-        </div>
 
         {/* Level Progress */}
         <motion.div
