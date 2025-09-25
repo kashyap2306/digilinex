@@ -7,7 +7,7 @@ export const services = [
     description: 'Create your own cryptocurrency token with custom features and smart contracts',
     price: 50000,
     commissionPercentage: 15,
-    image: '/api/placeholder/400/300',
+    image: 'https://images.unsplash.com/photo-1559526324-4b87b5e36e44?w=400&h=300&fit=crop',
     features: [
       'Custom token design',
       'Smart contract development',
@@ -66,7 +66,7 @@ export const services = [
     description: 'Custom website development with modern technologies and responsive design',
     price: 25000,
     commissionPercentage: 20,
-    image: '/api/placeholder/400/300',
+    image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=400&h=300&fit=crop',
     features: [
       'Responsive design',
       'SEO optimization',
@@ -119,7 +119,7 @@ export const services = [
     description: 'Native and cross-platform mobile application development',
     price: 75000,
     commissionPercentage: 18,
-    image: '/api/placeholder/400/300',
+    image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=400&h=300&fit=crop',
     features: [
       'Cross-platform compatibility',
       'Native performance',
@@ -172,7 +172,7 @@ export const services = [
     description: 'Comprehensive digital marketing strategy and execution',
     price: 20000,
     commissionPercentage: 25,
-    image: '/api/placeholder/400/300',
+    image: 'https://images.unsplash.com/photo-1518186285589-2f7649de83e0?w=400&h=300&fit=crop',
     features: [
       'SEO optimization',
       'Social media management',
@@ -215,7 +215,7 @@ export const services = [
     description: 'Intelligent chatbot with natural language processing capabilities',
     price: 35000,
     commissionPercentage: 22,
-    image: '/api/placeholder/400/300',
+    image: 'https://images.unsplash.com/photo-1611224923853-80b023f02d71?w=400&h=300&fit=crop',
     features: [
       'Natural language processing',
       'Multi-platform integration',
@@ -257,7 +257,7 @@ export const services = [
     description: 'Complete e-commerce store with payment integration, inventory management, and admin panel',
     price: 45000,
     commissionPercentage: 20,
-    image: '/api/placeholder/400/300',
+    image: 'https://images.unsplash.com/photo-1563013544-824ae1b704d3?w=400&h=300&fit=crop',
     features: [
       'Multi-vendor support',
       'Payment gateway integration',
@@ -311,7 +311,7 @@ export const services = [
     description: 'Professional cryptocurrency exchange platform with advanced trading features',
     price: 150000,
     commissionPercentage: 25,
-    image: '/api/placeholder/400/300',
+    image: 'https://images.unsplash.com/photo-1639762681485-074b7f938ba0?w=400&h=300&fit=crop',
     features: [
       'Multi-currency support',
       'Advanced trading engine',
@@ -364,7 +364,7 @@ export const services = [
     description: 'Complete NFT marketplace with minting, trading, and auction features',
     price: 80000,
     commissionPercentage: 22,
-    image: '/api/placeholder/400/300',
+    image: 'https://images.unsplash.com/photo-1639762681485-074b7f938ba0?w=400&h=300&fit=crop',
     features: [
       'NFT minting & trading',
       'Auction system',

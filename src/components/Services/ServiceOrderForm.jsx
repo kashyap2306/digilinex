@@ -163,37 +163,37 @@ const ServiceOrderForm = ({ isOpen, onClose, service }) => {
     <AnimatePresence>
       {isOpen && (
         <motion.div
-          className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50"
+          className="fixed inset-0 bg-black/40 backdrop-blur-md flex items-center justify-center p-4 z-50"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
         >
           <motion.div
-            className="bg-white dark:bg-gray-900 rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden relative border border-gray-200 dark:border-gray-700"
+            className="bg-white rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden relative border border-gray-200"
             initial={{ scale: 0.9, opacity: 0, y: 20 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={{ scale: 0.9, opacity: 0, y: 20 }}
             transition={{ type: "spring", damping: 25, stiffness: 300 }}
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Animated Background Gradient */}
-            <div className="absolute inset-0 bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 opacity-50" />
+            {/* Modern Light Gradient Background */}
+            <div className="absolute inset-0 bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50" />
             <motion.div 
-              className="absolute inset-0 bg-gradient-to-r from-blue-400/10 via-purple-400/10 to-pink-400/10"
+              className="absolute inset-0 bg-gradient-to-r from-blue-400/5 via-purple-400/5 to-pink-400/5"
               animate={{ 
                 background: [
-                  'linear-gradient(45deg, rgba(59, 130, 246, 0.1), rgba(147, 51, 234, 0.1), rgba(236, 72, 153, 0.1))',
-                  'linear-gradient(135deg, rgba(236, 72, 153, 0.1), rgba(59, 130, 246, 0.1), rgba(147, 51, 234, 0.1))',
-                  'linear-gradient(225deg, rgba(147, 51, 234, 0.1), rgba(236, 72, 153, 0.1), rgba(59, 130, 246, 0.1))',
-                  'linear-gradient(315deg, rgba(59, 130, 246, 0.1), rgba(147, 51, 234, 0.1), rgba(236, 72, 153, 0.1))'
+                  'linear-gradient(45deg, rgba(59, 130, 246, 0.05), rgba(147, 51, 234, 0.05), rgba(236, 72, 153, 0.05))',
+                  'linear-gradient(45deg, rgba(236, 72, 153, 0.05), rgba(59, 130, 246, 0.05), rgba(147, 51, 234, 0.05))',
+                  'linear-gradient(45deg, rgba(147, 51, 234, 0.05), rgba(236, 72, 153, 0.05), rgba(59, 130, 246, 0.05))',
+                  'linear-gradient(45deg, rgba(59, 130, 246, 0.05), rgba(147, 51, 234, 0.05), rgba(236, 72, 153, 0.05))'
                 ]
               }}
               transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
             />
 
             {/* Header */}
-            <div className="relative z-10 px-8 py-6 border-b border-gray-200 dark:border-gray-700 bg-white/80 dark:bg-gray-900/80 backdrop-blur-sm">
+            <div className="relative z-10 px-8 py-6 border-b border-gray-200 bg-white/90 backdrop-blur-sm">
               <div className="flex items-center justify-between">
                 <div>
                   <motion.h2 
@@ -205,7 +205,7 @@ const ServiceOrderForm = ({ isOpen, onClose, service }) => {
                     Purchase Service
                   </motion.h2>
                   <motion.p 
-                    className="text-lg text-gray-700 dark:text-gray-300 mt-1"
+                    className="text-lg text-gray-700 mt-1"
                     initial={{ opacity: 0, x: -20 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: 0.3, duration: 0.6 }}
@@ -215,11 +215,11 @@ const ServiceOrderForm = ({ isOpen, onClose, service }) => {
                 </div>
                 <motion.button
                   onClick={onClose}
-                  className="p-3 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-2xl transition-all duration-300 group"
+                  className="p-3 hover:bg-gray-100 rounded-2xl transition-all duration-300 group"
                   whileHover={{ scale: 1.1, rotate: 90 }}
                   whileTap={{ scale: 0.9 }}
                 >
-                  <svg className="w-6 h-6 text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-300 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-6 h-6 text-gray-500 group-hover:text-gray-700 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                   </svg>
                 </motion.button>
@@ -232,7 +232,7 @@ const ServiceOrderForm = ({ isOpen, onClose, service }) => {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.4, duration: 0.6 }}
               >
-                <div className="flex items-center justify-between text-sm text-gray-600 dark:text-gray-400 mb-4">
+                <div className="flex items-center justify-between text-sm text-gray-600 mb-4">
                   <span className="font-medium">Step {currentStep} of 4</span>
                   <span className="font-medium">{Math.round((currentStep / 4) * 100)}% Complete</span>
                 </div>
@@ -243,7 +243,7 @@ const ServiceOrderForm = ({ isOpen, onClose, service }) => {
                       className={`flex-1 h-3 rounded-full relative overflow-hidden ${
                         step <= currentStep 
                           ? 'bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500' 
-                          : 'bg-gray-200 dark:bg-gray-700'
+                          : 'bg-gray-200'
                       }`}
                       initial={{ scaleX: 0 }}
                       animate={{ scaleX: 1 }}
@@ -268,34 +268,28 @@ const ServiceOrderForm = ({ isOpen, onClose, service }) => {
                 {currentStep === 1 && (
                   <motion.div
                     key="step1"
-                    initial={{ x: 30, opacity: 0 }}
+                    initial={{ x: 20, opacity: 0 }}
                     animate={{ x: 0, opacity: 1 }}
-                    exit={{ x: -30, opacity: 0 }}
-                    transition={{ duration: 0.4, ease: "easeOut" }}
+                    exit={{ x: -20, opacity: 0 }}
                     className="space-y-6"
                   >
-                    <motion.h3 
-                      className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent mb-6"
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.1, duration: 0.5 }}
-                    >
+                    <h3 className="text-lg font-semibold text-gray-900 mb-4">
                       Project Details
-                    </motion.h3>
+                    </h3>
                     
                     <motion.div
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: 0.2, duration: 0.5 }}
                     >
-                      <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
+                      <label className="block text-sm font-semibold text-gray-700 mb-3">
                         Project Name *
                       </label>
                       <input
                         type="text"
                         value={formData.projectName}
                         onChange={(e) => handleInputChange('projectName', e.target.value)}
-                        className="w-full px-5 py-4 border-2 border-gray-200 dark:border-gray-600 rounded-2xl focus:ring-4 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-300 bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500"
+                        className="w-full px-5 py-4 border-2 border-gray-200 rounded-2xl focus:ring-4 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-300 bg-white text-gray-900 placeholder-gray-400"
                         placeholder="Enter your project name"
                       />
                     </motion.div>
@@ -305,14 +299,14 @@ const ServiceOrderForm = ({ isOpen, onClose, service }) => {
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: 0.3, duration: 0.5 }}
                     >
-                      <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
+                      <label className="block text-sm font-semibold text-gray-700 mb-3">
                         Project Description *
                       </label>
                       <textarea
                         value={formData.description}
                         onChange={(e) => handleInputChange('description', e.target.value)}
                         rows={4}
-                        className="w-full px-5 py-4 border-2 border-gray-200 dark:border-gray-600 rounded-2xl focus:ring-4 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-300 bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 resize-none"
+                        className="w-full px-5 py-4 border-2 border-gray-200 rounded-2xl focus:ring-4 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-300 bg-white text-gray-900 placeholder-gray-400"
                         placeholder="Describe your project in detail..."
                       />
                     </motion.div>
@@ -322,14 +316,14 @@ const ServiceOrderForm = ({ isOpen, onClose, service }) => {
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: 0.4, duration: 0.5 }}
                     >
-                      <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
+                      <label className="block text-sm font-semibold text-gray-700 mb-3">
                         Specific Requirements
                       </label>
                       <textarea
                         value={formData.requirements}
                         onChange={(e) => handleInputChange('requirements', e.target.value)}
                         rows={3}
-                        className="w-full px-5 py-4 border-2 border-gray-200 dark:border-gray-600 rounded-2xl focus:ring-4 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-300 bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 resize-none"
+                        className="w-full px-5 py-4 border-2 border-gray-200 rounded-2xl focus:ring-4 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-300 bg-white text-gray-900 placeholder-gray-400"
                         placeholder="Any specific requirements or features you need..."
                       />
                     </motion.div>
@@ -344,41 +338,41 @@ const ServiceOrderForm = ({ isOpen, onClose, service }) => {
                     exit={{ x: -20, opacity: 0 }}
                     className="space-y-6"
                   >
-                    <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+                    <h3 className="text-lg font-semibold text-gray-900 mb-4">
                       Timeline & Priority
                     </h3>
                     
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
                         Preferred Timeline *
                       </label>
                       <input
                         type="text"
                         value={formData.timeline}
                         onChange={(e) => handleInputChange('timeline', e.target.value)}
-                        className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
-                        placeholder="e.g., 2 weeks, by end of month, ASAP"
+                        className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-300 bg-white text-gray-900"
+                        placeholder="e.g., 2-3 weeks, By end of month"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
                         Project Urgency *
                       </label>
                       <div className="space-y-2">
                         {urgencyOptions.map((option) => (
-                          <label key={option.value} className="flex items-center p-3 border border-gray-300 dark:border-gray-600 rounded-lg cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800">
+                          <label key={option.value} className="flex items-center p-4 border-2 border-gray-200 rounded-xl cursor-pointer hover:bg-blue-50 hover:border-blue-300 transition-all duration-200">
                             <input
                               type="radio"
                               name="urgency"
                               value={option.value}
                               checked={formData.urgency === option.value}
                               onChange={(e) => handleInputChange('urgency', e.target.value)}
-                              className="mr-3"
+                              className="mr-4 w-4 h-4 text-blue-600"
                             />
                             <div className="flex-1">
-                              <div className="font-medium text-gray-900 dark:text-white">{option.label}</div>
-                              <div className="text-sm text-gray-600 dark:text-gray-400">
+                              <div className="font-medium text-gray-900">{option.label}</div>
+                              <div className="text-sm text-gray-600">
                                 Price multiplier: {option.multiplier}x
                               </div>
                             </div>
@@ -388,21 +382,21 @@ const ServiceOrderForm = ({ isOpen, onClose, service }) => {
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
                         Additional Features
                       </label>
                       <div className="space-y-2">
                         {serviceFeatures.map((feature) => (
-                          <label key={feature.id} className="flex items-center p-3 border border-gray-300 dark:border-gray-600 rounded-lg cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800">
+                          <label key={feature.id} className="flex items-center p-3 border-2 border-gray-200 rounded-xl cursor-pointer hover:bg-green-50 hover:border-green-300 transition-all duration-200">
                             <input
                               type="checkbox"
                               checked={formData.additionalFeatures.includes(feature.id)}
                               onChange={() => handleFeatureToggle(feature.id)}
-                              className="mr-3"
+                              className="mr-3 w-4 h-4 text-green-600"
                             />
                             <div className="flex-1">
-                              <div className="font-medium text-gray-900 dark:text-white">{feature.name}</div>
-                              <div className="text-sm text-green-600 dark:text-green-400">+${feature.price}</div>
+                              <div className="font-medium text-gray-900">{feature.name}</div>
+                              <div className="text-sm text-green-600">+${feature.price}</div>
                             </div>
                           </label>
                         ))}
@@ -419,41 +413,41 @@ const ServiceOrderForm = ({ isOpen, onClose, service }) => {
                     exit={{ x: -20, opacity: 0 }}
                     className="space-y-6"
                   >
-                    <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+                    <h3 className="text-lg font-semibold text-gray-900 mb-4">
                       Contact Information
                     </h3>
                     
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
                         Preferred Contact Method *
                       </label>
                       <div className="space-y-2">
-                        <label className="flex items-center p-3 border border-gray-300 dark:border-gray-600 rounded-lg cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800">
+                        <label className="flex items-center p-4 border-2 border-gray-200 rounded-xl cursor-pointer hover:bg-blue-50 hover:border-blue-300 transition-all duration-200">
                           <input
                             type="radio"
                             name="contactMethod"
                             value="email"
                             checked={formData.contactMethod === 'email'}
                             onChange={(e) => handleInputChange('contactMethod', e.target.value)}
-                            className="mr-3"
+                            className="mr-4 w-4 h-4 text-blue-600"
                           />
                           <div>
-                            <div className="font-medium text-gray-900 dark:text-white">Email</div>
-                            <div className="text-sm text-gray-600 dark:text-gray-400">We'll contact you via email</div>
+                            <div className="font-medium text-gray-900">Email</div>
+                            <div className="text-sm text-gray-600">We'll contact you via email</div>
                           </div>
                         </label>
-                        <label className="flex items-center p-3 border border-gray-300 dark:border-gray-600 rounded-lg cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800">
+                        <label className="flex items-center p-4 border-2 border-gray-200 rounded-xl cursor-pointer hover:bg-blue-50 hover:border-blue-300 transition-all duration-200">
                           <input
                             type="radio"
                             name="contactMethod"
                             value="phone"
                             checked={formData.contactMethod === 'phone'}
                             onChange={(e) => handleInputChange('contactMethod', e.target.value)}
-                            className="mr-3"
+                            className="mr-4 w-4 h-4 text-blue-600"
                           />
                           <div>
-                            <div className="font-medium text-gray-900 dark:text-white">Phone Call</div>
-                            <div className="text-sm text-gray-600 dark:text-gray-400">We'll call you to discuss</div>
+                            <div className="font-medium text-gray-900">Phone Call</div>
+                            <div className="text-sm text-gray-600">We'll schedule a call with you</div>
                           </div>
                         </label>
                       </div>
@@ -466,41 +460,41 @@ const ServiceOrderForm = ({ isOpen, onClose, service }) => {
                         exit={{ opacity: 0, height: 0 }}
                         transition={{ duration: 0.3 }}
                       >
-                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        <label className="block text-sm font-medium text-gray-700 mb-2">
                           Phone Number *
                         </label>
                         <input
                           type="tel"
                           value={formData.phoneNumber}
                           onChange={(e) => handleInputChange('phoneNumber', e.target.value)}
-                          className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
+                          className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-300 bg-white text-gray-900"
                           placeholder="Enter your phone number"
                         />
                       </motion.div>
                     )}
 
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
                         Preferred Contact Time
                       </label>
                       <input
                         type="text"
                         value={formData.preferredTime}
                         onChange={(e) => handleInputChange('preferredTime', e.target.value)}
-                        className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
+                        className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-300 bg-white text-gray-900"
                         placeholder="e.g., 9 AM - 5 PM EST, Weekends only"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
                         Special Requests
                       </label>
                       <textarea
                         value={formData.specialRequests}
                         onChange={(e) => handleInputChange('specialRequests', e.target.value)}
                         rows={3}
-                        className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
+                        className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-300 bg-white text-gray-900"
                         placeholder="Any special requests or additional information..."
                       />
                     </div>
@@ -515,45 +509,45 @@ const ServiceOrderForm = ({ isOpen, onClose, service }) => {
                     exit={{ x: -20, opacity: 0 }}
                     className="space-y-6"
                   >
-                    <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+                    <h3 className="text-lg font-semibold text-gray-900 mb-4">
                       Order Summary & Payment
                     </h3>
                     
                     {/* Order Summary */}
                     <motion.div 
-                      className="bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-700 rounded-xl sm:rounded-2xl p-4 sm:p-6 mb-4 sm:mb-6 border border-gray-200 dark:border-gray-600"
+                      className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl sm:rounded-2xl p-4 sm:p-6 mb-4 sm:mb-6 border border-gray-200"
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: 0.2, duration: 0.5 }}
                     >
-                      <h4 className="font-bold text-gray-900 dark:text-white mb-3 sm:mb-4 text-lg">Order Summary</h4>
+                      <h4 className="font-bold text-gray-900 mb-3 sm:mb-4 text-lg">Order Summary</h4>
                       <div className="space-y-2 sm:space-y-3 text-sm sm:text-base">
                         <div className="flex justify-between items-center">
-                          <span className="text-gray-700 dark:text-gray-300">Base Price ({service.title}):</span>
-                          <span className="font-semibold text-gray-900 dark:text-white">${service.price}</span>
+                          <span className="text-gray-700">Base Price ({service.title}):</span>
+                          <span className="font-semibold text-gray-900">${service.price}</span>
                         </div>
                         <div className="flex justify-between items-center">
-                          <span className="text-gray-700 dark:text-gray-300">Urgency Multiplier ({formData.urgency}):</span>
-                          <span className="font-semibold text-blue-600 dark:text-blue-400">{urgencyOptions.find(opt => opt.value === formData.urgency)?.multiplier}x</span>
+                          <span className="text-gray-700">Urgency Multiplier ({formData.urgency}):</span>
+                          <span className="font-semibold text-blue-600">{urgencyOptions.find(opt => opt.value === formData.urgency)?.multiplier}x</span>
                         </div>
                         {formData.additionalFeatures.length > 0 && (
-                          <div className="border-t border-gray-300 dark:border-gray-600 pt-2 sm:pt-3 mt-2 sm:mt-3">
-                            <div className="font-semibold mb-2 text-gray-900 dark:text-white">Additional Features:</div>
+                          <div className="border-t border-gray-300 pt-2 sm:pt-3 mt-2 sm:mt-3">
+                            <div className="font-semibold mb-2 text-gray-900">Additional Features:</div>
                             {formData.additionalFeatures.map(featureId => {
                               const feature = serviceFeatures.find(f => f.id === featureId);
                               return (
                                 <div key={featureId} className="flex justify-between ml-4 text-sm">
-                                  <span className="text-gray-700 dark:text-gray-300">• {feature?.name}:</span>
-                                  <span className="font-semibold text-green-600 dark:text-green-400">+${feature?.price}</span>
+                                  <span className="text-gray-700">• {feature?.name}:</span>
+                                  <span className="font-semibold text-green-600">+${feature?.price}</span>
                                 </div>
                               );
                             })}
                           </div>
                         )}
-                        <div className="border-t border-gray-300 dark:border-gray-600 pt-2 sm:pt-3 mt-2 sm:mt-3 font-bold text-lg sm:text-xl">
+                        <div className="border-t border-gray-300 pt-2 sm:pt-3 mt-2 sm:mt-3 font-bold text-lg sm:text-xl">
                           <div className="flex justify-between items-center">
-                            <span className="text-gray-900 dark:text-white">Total:</span>
-                            <span className="text-blue-600 dark:text-blue-400 text-xl sm:text-2xl">${calculateTotalPrice()}</span>
+                            <span className="text-gray-900">Total:</span>
+                            <span className="text-blue-600 text-xl sm:text-2xl">${calculateTotalPrice()}</span>
                           </div>
                         </div>
                       </div>
@@ -561,11 +555,11 @@ const ServiceOrderForm = ({ isOpen, onClose, service }) => {
 
                     {/* Payment Method */}
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
                         Payment Method *
                       </label>
                       <motion.label 
-                        className="flex items-center p-3 sm:p-4 border-2 border-gray-200 dark:border-gray-600 rounded-xl cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800 transition-all duration-200"
+                        className="flex items-center p-3 sm:p-4 border-2 border-gray-200 rounded-xl cursor-pointer hover:bg-gray-50 transition-all duration-200"
                         whileHover={{ scale: 1.02 }}
                         whileTap={{ scale: 0.98 }}
                       >
@@ -578,21 +572,21 @@ const ServiceOrderForm = ({ isOpen, onClose, service }) => {
                           className="mr-3 w-4 h-4 text-blue-600 focus:ring-blue-500"
                         />
                         <div>
-                          <div className="font-medium text-gray-900 dark:text-white">Manual Payment</div>
-                          <div className="text-sm text-gray-600 dark:text-gray-400">We'll send you payment instructions after order confirmation</div>
+                          <div className="font-medium text-gray-900">Manual Payment</div>
+                          <div className="text-sm text-gray-600">We'll send you payment instructions after order confirmation</div>
                         </div>
                       </motion.label>
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
                         Payment Notes
                       </label>
                       <textarea
                         value={formData.paymentNotes}
                         onChange={(e) => handleInputChange('paymentNotes', e.target.value)}
                         rows={2}
-                        className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
+                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white text-gray-900"
                         placeholder="Any payment-related notes or preferences..."
                       />
                     </div>
@@ -602,12 +596,12 @@ const ServiceOrderForm = ({ isOpen, onClose, service }) => {
             </div>
 
             {/* Footer */}
-            <div className="relative z-10 p-4 sm:p-6 border-t border-gray-200 dark:border-gray-700 bg-white/80 dark:bg-gray-900/80 backdrop-blur-sm">
+            <div className="relative z-10 p-4 sm:p-6 border-t border-gray-200 bg-white/90 backdrop-blur-sm">
               <div className="flex justify-between items-center gap-3">
                 <motion.button
                   onClick={handlePrevious}
                   disabled={currentStep === 1}
-                  className="flex items-center space-x-2 px-4 sm:px-6 py-2 sm:py-3 rounded-xl transition-all duration-200 border border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-600 dark:text-gray-300 disabled:opacity-50 disabled:cursor-not-allowed text-sm sm:text-base"
+                  className="flex items-center space-x-2 px-4 sm:px-6 py-2 sm:py-3 rounded-xl transition-all duration-200 border border-gray-300 hover:bg-gray-100 text-gray-600 disabled:opacity-50 disabled:cursor-not-allowed text-sm sm:text-base"
                   whileHover={{ scale: currentStep === 1 ? 1 : 1.05 }}
                   whileTap={{ scale: currentStep === 1 ? 1 : 0.95 }}
                 >

@@ -13,11 +13,13 @@ import {
   ClipboardDocumentIcon
 } from '@heroicons/react/24/outline';
 import ServiceOrderForm from './ServiceOrderForm';
+import AffiliateProgramPopup from '../Popups/AffiliateProgramPopup';
 
 const ServicesSection = ({ user, isAffiliateApproved = false, isSidebarOpen }) => {
   const [copiedLink, setCopiedLink] = useState(null);
   const [orderFormOpen, setOrderFormOpen] = useState(false);
   const [selectedService, setSelectedService] = useState(null);
+  const [affiliatePopupOpen, setAffiliatePopupOpen] = useState(false);
 
   const services = [
     {
@@ -159,82 +161,155 @@ const ServicesSection = ({ user, isAffiliateApproved = false, isSidebarOpen }) =
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: index * 0.1 }}
-            className="crypto-card group hover:scale-105 transition-all duration-300 h-fit"
+            whileHover={{ 
+              scale: 1.05, 
+              y: -5,
+              transition: { duration: 0.3, ease: "easeOut" }
+            }}
+            whileTap={{ scale: 0.98 }}
+            className="crypto-card group h-fit relative overflow-hidden"
           >
+            {/* Hover gradient overlay */}
+            <motion.div
+              className={`absolute inset-0 bg-gradient-to-r ${service.gradient} opacity-0 group-hover:opacity-10 transition-opacity duration-300`}
+              initial={{ opacity: 0 }}
+              whileHover={{ opacity: 0.1 }}
+            />
+            
             {/* Service Icon & Title */}
-            <div className="p-4">
-              <div className={`w-10 h-10 rounded-lg bg-gradient-to-r ${service.gradient} p-2 mb-3`}>
+            <div className="p-4 relative z-10">
+              <motion.div 
+                className={`w-10 h-10 rounded-lg bg-gradient-to-r ${service.gradient} p-2 mb-3`}
+                whileHover={{ 
+                  scale: 1.1, 
+                  rotate: 5,
+                  transition: { duration: 0.2 }
+                }}
+              >
                 <service.icon className="w-6 h-6 text-white" />
-              </div>
+              </motion.div>
               
-              <h3 className="text-base font-semibold text-white mb-2 line-clamp-2">
+              <h3 className="text-base font-semibold text-white mb-2 line-clamp-2 group-hover:text-cyan-300 transition-colors duration-300">
                 {service.title}
               </h3>
               
-              <p className="text-gray-400 text-xs mb-3 line-clamp-2">
+              <p className="text-gray-400 text-xs mb-3 line-clamp-2 group-hover:text-gray-300 transition-colors duration-300">
                 {service.description}
               </p>
 
               {/* Price */}
-              <div className="text-cyan-400 font-semibold mb-3 text-sm">
+              <motion.div 
+                className="text-cyan-400 font-semibold mb-3 text-sm"
+                whileHover={{ scale: 1.05 }}
+              >
                 {service.price}
-              </div>
+              </motion.div>
 
               {/* Features - Compact */}
               <div className="space-y-1 mb-4">
                 {service.features.slice(0, 3).map((feature, idx) => (
-                  <div key={idx} className="flex items-center text-xs text-gray-300">
-                    <div className="w-1 h-1 bg-cyan-400 rounded-full mr-2 flex-shrink-0" />
+                  <motion.div 
+                    key={idx} 
+                    className="flex items-center text-xs text-gray-300"
+                    initial={{ opacity: 0, x: -10 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: (index * 0.1) + (idx * 0.05) }}
+                    whileHover={{ x: 5, transition: { duration: 0.2 } }}
+                  >
+                    <motion.div 
+                      className="w-1 h-1 bg-cyan-400 rounded-full mr-2 flex-shrink-0"
+                      whileHover={{ scale: 1.5 }}
+                    />
                     <span className="truncate">{feature}</span>
-                  </div>
+                  </motion.div>
                 ))}
               </div>
 
               {/* Action Buttons */}
               <div className="space-y-2">
                 {/* Get Service Button */}
-                <button 
+                <motion.button 
                   onClick={() => handleOrderService(service)}
-                  className="w-full btn-crypto-primary text-xs py-2 hover:scale-105 transition-transform duration-300"
+                  className="w-full btn-crypto-primary text-xs py-2 relative overflow-hidden"
+                  whileHover={{ 
+                    scale: 1.02,
+                    boxShadow: "0 10px 25px rgba(6, 182, 212, 0.3)"
+                  }}
+                  whileTap={{ scale: 0.98 }}
+                  transition={{ duration: 0.2 }}
                 >
-                  Get Service
-                </button>
+                  <motion.span
+                    className="relative z-10"
+                    whileHover={{ y: -1 }}
+                  >
+                    Get Service
+                  </motion.span>
+                  <motion.div
+                    className="absolute inset-0 bg-gradient-to-r from-cyan-500 to-blue-500 opacity-0"
+                    whileHover={{ opacity: 0.2 }}
+                    transition={{ duration: 0.3 }}
+                  />
+                </motion.button>
 
                 {/* Referral Link Section - Only show if affiliate approved */}
                 {isAffiliateApproved && (
-                  <div className="space-y-2">
+                  <motion.div 
+                    className="space-y-2"
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    transition={{ duration: 0.3 }}
+                  >
                     <div className="flex items-center justify-between text-xs">
                       <span className="text-gray-400">Commission:</span>
-                      <span className="text-green-400 font-semibold">
+                      <motion.span 
+                        className="text-green-400 font-semibold"
+                        whileHover={{ scale: 1.1 }}
+                      >
                         {service.commission}
-                      </span>
+                      </motion.span>
                     </div>
                     
-                    <button
+                    <motion.button
                       onClick={() => copyReferralLink(service.id)}
                       className="w-full flex items-center justify-center space-x-1 px-2 py-1.5 
                                bg-gray-800 hover:bg-gray-700 rounded-lg transition-colors text-xs"
+                      whileHover={{ 
+                        scale: 1.02,
+                        backgroundColor: "rgb(55, 65, 81)"
+                      }}
+                      whileTap={{ scale: 0.98 }}
                     >
-                      {copiedLink === service.id ? (
-                        <>
+                      <motion.div
+                        animate={copiedLink === service.id ? { rotate: 360 } : { rotate: 0 }}
+                        transition={{ duration: 0.5 }}
+                      >
+                        {copiedLink === service.id ? (
                           <ClipboardDocumentIcon className="w-3 h-3 text-green-400" />
-                          <span className="text-green-400">Copied!</span>
-                        </>
-                      ) : (
-                        <>
+                        ) : (
                           <LinkIcon className="w-3 h-3 text-gray-400" />
-                          <span className="text-gray-300">Copy Link</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
+                        )}
+                      </motion.div>
+                      <motion.span 
+                        className={copiedLink === service.id ? "text-green-400" : "text-gray-300"}
+                        animate={copiedLink === service.id ? { scale: [1, 1.1, 1] } : { scale: 1 }}
+                        transition={{ duration: 0.3 }}
+                      >
+                        {copiedLink === service.id ? "Copied!" : "Copy Link"}
+                      </motion.span>
+                    </motion.button>
+                  </motion.div>
                 )}
 
                 {/* Affiliate Status Message */}
                 {!isAffiliateApproved && user && (
-                  <div className="text-xs text-gray-500 text-center">
+                  <motion.div 
+                    className="text-xs text-gray-500 text-center"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: 0.5 }}
+                  >
                     Join affiliate program to earn
-                  </div>
+                  </motion.div>
                 )}
               </div>
             </div>
@@ -248,57 +323,143 @@ const ServicesSection = ({ user, isAffiliateApproved = false, isSidebarOpen }) =
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.5 }}
-          className="crypto-card p-8 text-center border-cyan-400/30"
+          whileHover={{ 
+            scale: 1.02,
+            transition: { duration: 0.3 }
+          }}
+          className="crypto-card p-8 text-center border-cyan-400/30 relative overflow-hidden"
         >
-          <div className="max-w-2xl mx-auto">
-            <h3 className="text-2xl font-bold crypto-text-gradient mb-4">
+          {/* Background gradient overlay */}
+          <motion.div
+            className="absolute inset-0 bg-gradient-to-r from-cyan-500/5 to-purple-500/5 opacity-0"
+            whileHover={{ opacity: 1 }}
+            transition={{ duration: 0.3 }}
+          />
+          
+          <div className="max-w-2xl mx-auto relative z-10">
+            <motion.h3 
+              className="text-2xl font-bold crypto-text-gradient mb-4"
+              whileHover={{ scale: 1.05 }}
+              transition={{ duration: 0.2 }}
+            >
               💰 Become an Affiliate Partner
-            </h3>
-            <p className="text-gray-400 mb-6">
+            </motion.h3>
+            <motion.p 
+              className="text-gray-400 mb-6"
+              initial={{ opacity: 0.8 }}
+              whileHover={{ opacity: 1 }}
+              transition={{ duration: 0.2 }}
+            >
               Join our affiliate program and earn up to 30% commission on every sale. 
               Get your unique referral links and start earning today!
-            </p>
+            </motion.p>
             
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-              <div className="text-center">
-                <div className="text-2xl font-bold text-green-400">20-30%</div>
-                <div className="text-sm text-gray-400">Commission Rate</div>
-              </div>
-              <div className="text-center">
-                <div className="text-2xl font-bold text-cyan-400">$0</div>
-                <div className="text-sm text-gray-400">Joining Fee</div>
-              </div>
-              <div className="text-center">
-                <div className="text-2xl font-bold text-purple-400">24/7</div>
-                <div className="text-sm text-gray-400">Support</div>
-              </div>
+              {[
+                { value: "20-30%", label: "Commission Rate", color: "text-green-400" },
+                { value: "$0", label: "Joining Fee", color: "text-cyan-400" },
+                { value: "24/7", label: "Support", color: "text-purple-400" }
+              ].map((stat, index) => (
+                <motion.div 
+                  key={index}
+                  className="text-center"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.7 + (index * 0.1) }}
+                  whileHover={{ 
+                    scale: 1.1,
+                    y: -5,
+                    transition: { duration: 0.2 }
+                  }}
+                >
+                  <motion.div 
+                    className={`text-2xl font-bold ${stat.color} mb-1`}
+                    whileHover={{ scale: 1.2 }}
+                  >
+                    {stat.value}
+                  </motion.div>
+                  <div className="text-sm text-gray-400">{stat.label}</div>
+                </motion.div>
+              ))}
             </div>
 
-            <button className="btn-crypto-primary px-8 py-3">
-              Join Affiliate Program
-            </button>
+            <motion.button 
+              className="btn-crypto-primary px-8 py-3 relative overflow-hidden"
+              onClick={() => setAffiliatePopupOpen(true)}
+              whileHover={{ 
+                scale: 1.05,
+                boxShadow: "0 15px 35px rgba(6, 182, 212, 0.4)"
+              }}
+              whileTap={{ scale: 0.95 }}
+              transition={{ duration: 0.2 }}
+            >
+              <motion.span
+                className="relative z-10"
+                whileHover={{ y: -1 }}
+              >
+                Join Affiliate Program
+              </motion.span>
+              <motion.div
+                className="absolute inset-0 bg-gradient-to-r from-cyan-500 to-purple-500 opacity-0"
+                whileHover={{ opacity: 0.2 }}
+                transition={{ duration: 0.3 }}
+              />
+            </motion.button>
           </div>
         </motion.div>
       )}
 
       {/* Stats Section */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="crypto-card p-4 text-center">
-          <div className="text-2xl font-bold text-cyan-400 mb-1">500+</div>
-          <div className="text-sm text-gray-400">Projects Completed</div>
-        </div>
-        <div className="crypto-card p-4 text-center">
-          <div className="text-2xl font-bold text-green-400 mb-1">98%</div>
-          <div className="text-sm text-gray-400">Client Satisfaction</div>
-        </div>
-        <div className="crypto-card p-4 text-center">
-          <div className="text-2xl font-bold text-purple-400 mb-1">24/7</div>
-          <div className="text-sm text-gray-400">Support Available</div>
-        </div>
-        <div className="crypto-card p-4 text-center">
-          <div className="text-2xl font-bold text-orange-400 mb-1">50+</div>
-          <div className="text-sm text-gray-400">Expert Developers</div>
-        </div>
+        {[
+          { value: "500+", label: "Projects Completed", color: "text-cyan-400" },
+          { value: "98%", label: "Client Satisfaction", color: "text-green-400" },
+          { value: "24/7", label: "Support Available", color: "text-purple-400" },
+          { value: "50+", label: "Expert Developers", color: "text-orange-400" }
+        ].map((stat, index) => (
+          <motion.div 
+            key={index}
+            className="crypto-card p-4 text-center relative overflow-hidden"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.8 + (index * 0.1) }}
+            whileHover={{ 
+              scale: 1.05,
+              y: -5,
+              transition: { duration: 0.3, ease: "easeOut" }
+            }}
+            whileTap={{ scale: 0.98 }}
+          >
+            {/* Hover gradient overlay */}
+            <motion.div
+              className={`absolute inset-0 bg-gradient-to-r ${
+                stat.color.includes('cyan') ? 'from-cyan-500/10 to-blue-500/10' :
+                stat.color.includes('green') ? 'from-green-500/10 to-emerald-500/10' :
+                stat.color.includes('purple') ? 'from-purple-500/10 to-pink-500/10' :
+                'from-orange-500/10 to-red-500/10'
+              } opacity-0`}
+              whileHover={{ opacity: 1 }}
+              transition={{ duration: 0.3 }}
+            />
+            
+            <motion.div 
+              className={`text-2xl font-bold ${stat.color} mb-1 relative z-10`}
+              whileHover={{ 
+                scale: 1.2,
+                transition: { duration: 0.2 }
+              }}
+            >
+              {stat.value}
+            </motion.div>
+            <motion.div 
+              className="text-sm text-gray-400 relative z-10"
+              whileHover={{ color: "rgb(209, 213, 219)" }}
+              transition={{ duration: 0.2 }}
+            >
+              {stat.label}
+            </motion.div>
+          </motion.div>
+        ))}
       </div>
 
       {/* Service Order Form Modal */}
@@ -306,6 +467,12 @@ const ServicesSection = ({ user, isAffiliateApproved = false, isSidebarOpen }) =
         isOpen={orderFormOpen}
         onClose={handleCloseOrderForm}
         service={selectedService}
+      />
+
+      {/* Affiliate Program Popup */}
+      <AffiliateProgramPopup
+        isOpen={affiliatePopupOpen}
+        onClose={() => setAffiliatePopupOpen(false)}
       />
     </div>
   );

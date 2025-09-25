@@ -91,7 +91,7 @@ const DashboardHome = () => {
                 <UserGroupIcon className="w-8 h-8 text-white" />
               </div>
               <div>
-                <h2 className="text-2xl lg:text-3xl font-bold mb-2">Join Our Affiliate Program</h2>
+                <h2 className="text-2xl lg:text-3xl font-bold mb-2">Joini Our Affiliate Program</h2>
                 <p className="text-purple-100 text-sm lg:text-base">
                   Earn commissions by referring clients to our services
                 </p>

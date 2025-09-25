@@ -14,6 +14,14 @@ import ExportButton from './ExportButton';
 import DataExport from './DataExport';
 import MobileNavigation from './MobileNavigation';
 import AffiliateSignupForm from '../Affiliate/AffiliateSignupForm';
+import { 
+  CogIcon, 
+  UserGroupIcon, 
+  XMarkIcon,
+  SparklesIcon,
+  PhoneIcon,
+  ChatBubbleLeftRightIcon
+} from '@heroicons/react/24/outline';
 
 const DashboardNav = () => {
   const location = useLocation();
@@ -24,6 +32,7 @@ const DashboardNav = () => {
   const [isShortcutsPanelOpen, setIsShortcutsPanelOpen] = useState(false);
   const [isDataExportOpen, setIsDataExportOpen] = useState(false);
   const [isAffiliateSignupOpen, setIsAffiliateSignupOpen] = useState(false);
+  const [isServicePopupOpen, setIsServicePopupOpen] = useState(false);
   const [currentUser, setCurrentUser] = useState({
     id: 'user123',
     name: 'John Doe',
@@ -131,6 +140,18 @@ const DashboardNav = () => {
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192L5.636 18.364M12 2.25a9.75 9.75 0 109.75 9.75A9.75 9.75 0 0012 2.25z" />
         </svg>
       )
+    },
+    {
+      name: 'Get Service',
+      isButton: true,
+      action: () => setIsServicePopupOpen(true),
+      icon: <CogIcon className="w-5 h-5" />,
+      className: 'bg-gradient-to-r from-blue-600 to-purple-600 text-white hover:from-blue-700 hover:to-purple-700'
+    },
+    {
+      name: 'Affiliate Partner Program',
+      path: '/affiliate-program',
+      icon: <UserGroupIcon className="w-5 h-5" />
     }
   ];
 
@@ -222,35 +243,27 @@ const DashboardNav = () => {
           {/* Navigation */}
           <nav className="mt-8 flex-1 px-3 space-y-2">
             {menuItems.filter(item => !item.hidden).map((item) => (
-              item.isAffiliate ? (
+              item.isButton ? (
                 <button
                   key={item.name}
-                  onClick={() => setIsAffiliateSignupOpen(true)}
-                  className="group flex items-center w-full px-4 py-3 text-sm font-semibold rounded-xl transition-all duration-200 text-gray-300 hover:bg-gray-800/70 hover:text-white hover:shadow-lg hover:scale-105"
+                  onClick={item.action}
+                  className={`group flex items-center w-full px-4 py-3 text-sm font-medium rounded-xl transition-all duration-200 gap-3 ${
+                    item.className || 'text-gray-300 hover:bg-gradient-to-r hover:from-gray-800/70 hover:to-gray-700/70 hover:text-white hover:shadow-lg'
+                  }`}
                 >
-                  <span className="mr-4 flex-shrink-0 text-gray-400 group-hover:text-cyan-400 transition-colors">
+                  <span className="flex-shrink-0 w-5 h-5 transition-colors">
                     {item.icon}
                   </span>
                   {item.name}
-                  {currentUser?.affiliateStatus === 'pending' && (
-                    <span className="ml-auto text-xs bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full font-medium">
-                      Pending
-                    </span>
-                  )}
-                  {currentUser?.isAffiliateApproved && (
-                    <span className="ml-auto text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full font-medium">
-                      Approved
-                    </span>
-                  )}
                 </button>
               ) : (
                   <Link
                     key={item.name}
                     to={item.path}
-                    className={`group flex items-center px-4 py-3 text-sm font-semibold rounded-xl transition-all duration-200 ${
+                    className={`group flex items-center px-4 py-3 text-sm font-medium rounded-xl transition-all duration-200 gap-3 ${
                       isActive(item.path)
-                        ? 'bg-gradient-to-r from-cyan-600 to-purple-600 text-white shadow-lg border border-cyan-400/30'
-                        : 'text-gray-300 hover:bg-gray-800/70 hover:text-white hover:shadow-lg hover:scale-105'
+                        ? 'bg-gradient-to-r from-cyan-600 to-purple-600 text-white shadow-lg border-l-4 border-blue-500'
+                        : 'text-gray-300 hover:bg-gradient-to-r hover:from-gray-800/70 hover:to-gray-700/70 hover:text-white hover:shadow-lg'
                     }`}
                     onClick={() => {
                       // Don't close menu when clicking Wallet to allow tab navigation
@@ -259,7 +272,7 @@ const DashboardNav = () => {
                       }
                     }}
                   >
-                  <span className={`mr-4 flex-shrink-0 transition-colors ${isActive(item.path) ? 'text-cyan-200' : 'text-gray-400 group-hover:text-cyan-400'}`}>
+                  <span className={`flex-shrink-0 w-5 h-5 transition-colors ${isActive(item.path) ? 'text-cyan-200' : 'text-gray-400 group-hover:text-cyan-400'}`}>
                     {item.icon}
                   </span>
                   {item.name}
@@ -279,13 +292,13 @@ const DashboardNav = () => {
                   <Link
                     key={item.name}
                     to={item.path}
-                    className={`group flex items-center px-4 py-3 text-sm font-semibold rounded-xl transition-all duration-200 ${
+                    className={`group flex items-center px-4 py-3 text-sm font-medium rounded-xl transition-all duration-200 gap-3 ${
                       isActive(item.path)
-                        ? 'bg-gradient-to-r from-red-600 to-pink-600 text-white shadow-lg border border-red-400/30'
-                        : 'text-gray-300 hover:bg-gray-800/70 hover:text-white hover:shadow-lg hover:scale-105'
+                        ? 'bg-gradient-to-r from-red-600 to-pink-600 text-white shadow-lg border-l-4 border-red-500'
+                        : 'text-gray-300 hover:bg-gradient-to-r hover:from-gray-800/70 hover:to-gray-700/70 hover:text-white hover:shadow-lg'
                     }`}
                   >
-                    <span className={`mr-4 flex-shrink-0 transition-colors ${isActive(item.path) ? 'text-red-200' : 'text-gray-400 group-hover:text-red-400'}`}>
+                    <span className={`flex-shrink-0 w-5 h-5 transition-colors ${isActive(item.path) ? 'text-red-200' : 'text-gray-400 group-hover:text-red-400'}`}>
                       {item.icon}
                     </span>
                     {item.name}
@@ -463,38 +476,30 @@ const DashboardNav = () => {
 
                   <div className="flex-1 px-3 py-6 space-y-2 overflow-y-auto">
                     {menuItems.filter(item => !item.hidden).map((item) => (
-                      item.isAffiliate ? (
+                      item.isButton ? (
                         <button
                           key={item.name}
-                          onClick={() => setIsAffiliateSignupOpen(true)}
-                          className="group flex items-center w-full px-4 py-3 text-base font-semibold rounded-xl transition-all duration-200 text-gray-300 hover:bg-gray-800/70 hover:text-white hover:shadow-lg"
+                          onClick={item.action}
+                          className={`group flex items-center w-full px-4 py-3 text-base font-medium rounded-xl transition-all duration-200 gap-3 ${
+                            item.className || 'text-gray-300 hover:bg-gradient-to-r hover:from-gray-800/70 hover:to-gray-700/70 hover:text-white hover:shadow-lg'
+                          }`}
                         >
-                          <span className="mr-4 flex-shrink-0 text-gray-400 group-hover:text-cyan-400 transition-colors">
+                          <span className="flex-shrink-0 w-5 h-5 transition-colors">
                             {item.icon}
                           </span>
                           {item.name}
-                          {currentUser?.affiliateStatus === 'pending' && (
-                            <span className="ml-auto text-xs bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full font-medium">
-                              Pending
-                            </span>
-                          )}
-                          {currentUser?.isAffiliateApproved && (
-                            <span className="ml-auto text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full font-medium">
-                              Approved
-                            </span>
-                          )}
                         </button>
                       ) : (
                         <Link
-                  key={item.name}
-                  to={item.path}
-                  className={`group flex items-center px-4 py-3 text-base font-semibold rounded-xl transition-all duration-200 ${
-                    isActive(item.path)
-                      ? 'bg-gradient-to-r from-cyan-600 to-purple-600 text-white shadow-lg border border-cyan-400/30'
-                      : 'text-gray-300 hover:bg-gray-800/70 hover:text-white hover:shadow-lg'
-                  }`}
-                >
-                          <span className={`mr-4 flex-shrink-0 transition-colors ${isActive(item.path) ? 'text-cyan-200' : 'text-gray-400 group-hover:text-cyan-400'}`}>
+                          key={item.name}
+                          to={item.path}
+                          className={`group flex items-center px-4 py-3 text-base font-medium rounded-xl transition-all duration-200 gap-3 ${
+                            isActive(item.path)
+                              ? 'bg-gradient-to-r from-cyan-600 to-purple-600 text-white shadow-lg border-l-4 border-blue-500'
+                              : 'text-gray-300 hover:bg-gradient-to-r hover:from-gray-800/70 hover:to-gray-700/70 hover:text-white hover:shadow-lg'
+                          }`}
+                        >
+                          <span className={`flex-shrink-0 w-5 h-5 transition-colors ${isActive(item.path) ? 'text-cyan-200' : 'text-gray-400 group-hover:text-cyan-400'}`}>
                             {item.icon}
                           </span>
                           {item.name}
@@ -514,13 +519,13 @@ const DashboardNav = () => {
                           <Link
                             key={item.name}
                             to={item.path}
-                            className={`group flex items-center px-4 py-3 text-base font-semibold rounded-xl transition-all duration-200 ${
+                            className={`group flex items-center px-4 py-3 text-base font-medium rounded-xl transition-all duration-200 gap-3 ${
                               isActive(item.path)
-                                ? 'bg-gradient-to-r from-red-600 to-pink-600 text-white shadow-lg border border-red-400/30'
-                                : 'text-gray-300 hover:bg-gray-800/70 hover:text-white hover:shadow-lg'
+                                ? 'bg-gradient-to-r from-red-600 to-pink-600 text-white shadow-lg border-l-4 border-red-500'
+                                : 'text-gray-300 hover:bg-gradient-to-r hover:from-gray-800/70 hover:to-gray-700/70 hover:text-white hover:shadow-lg'
                             }`}
                           >
-                            <span className={`mr-4 flex-shrink-0 transition-colors ${isActive(item.path) ? 'text-red-200' : 'text-gray-400 group-hover:text-red-400'}`}>
+                            <span className={`flex-shrink-0 w-5 h-5 transition-colors ${isActive(item.path) ? 'text-red-200' : 'text-gray-400 group-hover:text-red-400'}`}>
                               {item.icon}
                             </span>
                             {item.name}
@@ -581,6 +586,115 @@ const DashboardNav = () => {
         onClose={() => setIsAffiliateSignupOpen(false)}
         onSubmit={handleAffiliateSubmit}
       />
+
+      {/* Service Popup Modal */}
+      <AnimatePresence>
+        {isServicePopupOpen && (
+          <>
+            {/* Backdrop */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50"
+              onClick={() => setIsServicePopupOpen(false)}
+            />
+            
+            {/* Modal */}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.9, y: 20 }}
+              transition={{ type: "spring", duration: 0.5 }}
+              className="fixed inset-0 z-50 flex items-center justify-center p-4"
+            >
+              <div className="bg-white/10 backdrop-blur-xl border border-white/20 rounded-2xl shadow-2xl max-w-md w-full p-6 relative">
+                {/* Close Button */}
+                <button
+                  onClick={() => setIsServicePopupOpen(false)}
+                  className="absolute top-4 right-4 w-8 h-8 bg-white/20 hover:bg-white/30 rounded-full flex items-center justify-center transition-all duration-200"
+                >
+                  <XMarkIcon className="w-5 h-5 text-white" />
+                </button>
+
+                {/* Header */}
+                <div className="text-center mb-6">
+                  <div className="w-16 h-16 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <CogIcon className="w-8 h-8 text-white" />
+                  </div>
+                  <h2 className="text-2xl font-bold text-white mb-2">Get Professional Services</h2>
+                  <p className="text-gray-300">Choose from our premium service offerings</p>
+                </div>
+
+                {/* Services Grid */}
+                <div className="space-y-3 mb-6">
+                  {[
+                    { name: 'Website Development', icon: '🌐', price: 'From $1,499' },
+                    { name: 'Crypto Token Creation', icon: '🪙', price: 'From $2,999' },
+                    { name: 'Chatbot Development', icon: '🤖', price: 'From $999' },
+                    { name: 'Mobile App Development', icon: '📱', price: 'From $3,999' }
+                  ].map((service, index) => (
+                    <motion.button
+                      key={service.name}
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: index * 0.1 }}
+                      className="w-full bg-white/10 hover:bg-white/20 border border-white/20 rounded-xl p-4 text-left transition-all duration-200 group"
+                      onClick={() => {
+                        setIsServicePopupOpen(false);
+                        navigate('/services');
+                      }}
+                    >
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center space-x-3">
+                          <span className="text-2xl">{service.icon}</span>
+                          <div>
+                            <h3 className="text-white font-medium group-hover:text-cyan-300 transition-colors">
+                              {service.name}
+                            </h3>
+                            <p className="text-gray-400 text-sm">{service.price}</p>
+                          </div>
+                        </div>
+                        <svg className="w-5 h-5 text-gray-400 group-hover:text-cyan-300 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                        </svg>
+                      </div>
+                    </motion.button>
+                  ))}
+                </div>
+
+                {/* CTA Button */}
+                <motion.button
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  onClick={() => {
+                    setIsServicePopupOpen(false);
+                    navigate('/services');
+                  }}
+                  className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-bold py-4 px-6 rounded-xl transition-all duration-200 shadow-lg"
+                >
+                  View All Services
+                </motion.button>
+
+                {/* Contact Info */}
+                <div className="mt-4 text-center">
+                  <p className="text-gray-400 text-sm mb-2">Need custom solutions?</p>
+                  <button
+                    onClick={() => {
+                      setIsServicePopupOpen(false);
+                      navigate('/support');
+                    }}
+                    className="text-cyan-400 hover:text-cyan-300 font-medium text-sm flex items-center justify-center space-x-1 mx-auto transition-colors"
+                  >
+                    <ChatBubbleLeftRightIcon className="w-4 h-4" />
+                    <span>Contact Support</span>
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
     </>
   );
 };
