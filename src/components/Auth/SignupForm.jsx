@@ -1,10 +1,17 @@
-import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useAuth } from '../../contexts/AuthContext';
 import { useApp } from '../../contexts/AppContext';
 import AnimatedButton from '../AnimatedButton';
 import LoadingSpinner from '../LoadingSpinner';
+import { db } from '../../firebase/config';
+import { collection, doc, getDoc, getDocs, query, serverTimestamp, setDoc, where } from 'firebase/firestore';
+import { isValidReferralCode } from '../../utils/referralUtils';
+import ReferralModal from '../Popups/ReferralModal';
+import PhoneOtpModal from '../Popups/PhoneOtpModal';
+import { ConnectButton } from '@rainbow-me/rainbowkit';
+import { useAccount, useSignMessage } from 'wagmi';
 
 const SignupForm = () => {
   const { signup, signupWithGoogle } = useAuth();
@@ -26,6 +33,26 @@ const SignupForm = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [passwordStrength, setPasswordStrength] = useState(0);
+  const location = useLocation();
+  const { address, isConnected } = useAccount();
+  const { signMessageAsync } = useSignMessage();
+  const [showReferral, setShowReferral] = useState(false);
+  const [authedUserId, setAuthedUserId] = useState('');
+  const [showPhoneOtp, setShowPhoneOtp] = useState(false);
+
+  const refFromUrl = useMemo(() => {
+    const params = new URLSearchParams(location.search);
+    return (params.get('ref') || '').toUpperCase();
+  }, [location.search]);
+
+  // Prefill referral code from URL query param `ref`
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const ref = params.get('ref');
+    if (ref) {
+      setFormData(prev => ({ ...prev, referralCode: ref.toUpperCase() }));
+    }
+  }, [location.search]);
 
   // Real-time validation
   const validateField = (name, value) => {
@@ -142,18 +169,41 @@ const SignupForm = () => {
         name: formData.name 
       });
       
+      // Resolve referral code to referrer UID if provided
+      let referredByUid = '';
+      if (formData.referralCode) {
+        const code = formData.referralCode.trim().toUpperCase();
+        if (!isValidReferralCode(code)) {
+          throw new Error('Invalid referral code format.');
+        }
+        const usersRef = collection(db, 'users');
+        const q = query(usersRef, where('referralCode', '==', code));
+        const snap = await getDocs(q);
+        if (snap.empty) {
+          throw new Error('Referral code not found.');
+        }
+        // Use the first matching referrer
+        referredByUid = snap.docs[0].id;
+      }
+
       // Use AuthContext signup function
       const result = await signup(formData.email, formData.password, {
         fullName: formData.name,
         phone: formData.phone,
-        referredBy: formData.referralCode
+        referredBy: referredByUid
       });
       console.log('Signup successful:', result);
       
       addNotification('Account created successfully! Welcome to DigiLinex!', 'success');
-      
-      // Immediate redirect to dashboard
-      navigate('/dashboard');
+
+      // Ask referral if URL contains ref and field was empty (to confirm)
+      if (refFromUrl && !formData.referralCode) {
+        const userId = result.user?.uid;
+        if (userId) setAuthedUserId(userId);
+        setShowReferral(true);
+      } else {
+        navigate('/dashboard');
+      }
       
     } catch (error) {
       console.error('Signup error details:', {
@@ -185,7 +235,13 @@ const SignupForm = () => {
         
         if (result) {
           addNotification('Account created successfully with Google!', 'success');
-          navigate('/dashboard');
+          if (refFromUrl) {
+            const userId = result.user?.uid;
+            if (userId) setAuthedUserId(userId);
+            setShowReferral(true);
+          } else {
+            navigate('/dashboard');
+          }
         }
       }
     } catch (error) {
@@ -197,6 +253,87 @@ const SignupForm = () => {
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const handleWalletSignup = async () => {
+    try {
+      if (!isConnected || !address) {
+        addNotification('Please connect your wallet first.', 'error');
+        return;
+      }
+      const signature = await signMessageAsync({ message: 'Login to Digi Linex' });
+      if (!signature) {
+        addNotification('Signature was not obtained. Try again.', 'error');
+        return;
+      }
+
+      // Find existing user by walletAddress
+      const usersRef = collection(db, 'users');
+      const q = query(usersRef, where('walletAddress', '==', address));
+      const snap = await getDocs(q);
+
+      let userDocId = '';
+      if (!snap.empty) {
+        userDocId = snap.docs[0].id;
+        const userRef = doc(db, 'users', userDocId);
+        await setDoc(userRef, { lastLoginAt: serverTimestamp() }, { merge: true });
+      } else {
+        const newUserRef = doc(collection(db, 'users'));
+        userDocId = newUserRef.id;
+        const generateReferralCode = () => `DLX${Math.floor(10000 + Math.random() * 90000)}`;
+        await setDoc(newUserRef, {
+          uid: userDocId,
+          fullName: formData.name || '',
+          email: formData.email || '',
+          phone: formData.phone || '',
+          referralCode: generateReferralCode(),
+          level: 'beginner',
+          walletBalance: 0,
+          totalEarnings: 0,
+          totalSpent: 0,
+          referralCount: 0,
+          status: 'active',
+          isVerified: false,
+          avatar: '',
+          bio: '',
+          location: '',
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+          lastLoginAt: serverTimestamp(),
+          authMethod: 'wallet',
+          walletAddress: address,
+          walletSignature: signature,
+        });
+      }
+
+      setAuthedUserId(userDocId);
+      setShowReferral(true);
+    } catch (e) {
+      addNotification(e?.message || 'Wallet signup failed.', 'error');
+    }
+  };
+
+  const handleReferralSubmit = async (code) => {
+    try {
+      if (!authedUserId) {
+        setShowReferral(false);
+        navigate('/dashboard');
+        return;
+      }
+      if (code) {
+        const userRef = doc(db, 'users', authedUserId);
+        await setDoc(userRef, { referredBy: code }, { merge: true });
+      }
+      setShowReferral(false);
+      navigate('/dashboard');
+    } catch (e) {
+      setShowReferral(false);
+      navigate('/dashboard');
+    }
+  };
+
+  const handlePhoneSignup = () => {
+    setShowPhoneOtp(true);
   };
 
   const getPasswordStrengthColor = () => {
@@ -220,6 +357,7 @@ const SignupForm = () => {
   }
 
   return (
+    <>
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
@@ -244,15 +382,52 @@ const SignupForm = () => {
         </AnimatedButton>
       </div>
 
+      {/* Wallet + Phone + Social Buttons */}
+      <div className="mb-6">
+        <div className="space-y-3">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex-1">
+              <ConnectButton chainStatus="icon" showBalance={false} accountStatus={{ smallScreen: 'avatar', largeScreen: 'full' }} />
+            </div>
+            <AnimatedButton
+              onClick={handleWalletSignup}
+              variant="outline"
+              className="flex-1 flex items-center justify-center space-x-2 bg-white/10 border-white/20 text-white hover:bg-white/20"
+            >
+              <span>Sign & Continue</span>
+            </AnimatedButton>
+          </div>
+          <AnimatedButton
+            onClick={handlePhoneSignup}
+            variant="outline"
+            className="w-full flex items-center justify-center space-x-2 bg-white/10 border-white/20 text-white hover:bg-white/20"
+          >
+            <span>Continue with Phone (OTP)</span>
+          </AnimatedButton>
+          <AnimatedButton
+            onClick={() => handleSocialSignup('google')}
+            variant="outline"
+            className="w-full flex items-center justify-center space-x-2 bg-white/10 border-white/20 text-white hover:bg-white/20"
+            disabled={isLoading}
+          >
+            <svg className="w-5 h-5" viewBox="0 0 24 24">
+              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+              <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+            </svg>
+            <span>Continue with Google</span>
+          </AnimatedButton>
+        </div>
+      </div>
+
       {/* Divider */}
       <div className="relative mb-6">
         <div className="absolute inset-0 flex items-center">
           <div className="w-full border-t border-white/20" />
         </div>
         <div className="relative flex justify-center text-sm">
-          <span className="px-2 bg-transparent text-gray-300">
-            Or continue with email
-          </span>
+          <span className="px-2 bg-transparent text-gray-300">Or continue with email</span>
         </div>
       </div>
 
@@ -488,6 +663,28 @@ const SignupForm = () => {
         </p>
       </div>
     </motion.div>
+
+    <ReferralModal
+      isOpen={showReferral}
+      defaultCode={refFromUrl}
+      onSubmit={handleReferralSubmit}
+      onClose={() => {
+        setShowReferral(false);
+        navigate('/dashboard');
+      }}
+    />
+
+    <PhoneOtpModal
+      isOpen={showPhoneOtp}
+      initialPhone={formData.phone}
+      onVerified={(user) => {
+        setAuthedUserId(user?.uid || '');
+        setShowPhoneOtp(false);
+        setShowReferral(true);
+      }}
+      onClose={() => setShowPhoneOtp(false)}
+    />
+    </>
   );
 };
 

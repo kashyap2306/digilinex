@@ -11,11 +11,13 @@ import './styles/crypto-theme.css';
 import './styles/mobile-responsive.css';
 
 // Layout Components
-import Header from './components/Layout/Header';
+import Header from './components/Layout/HeaderModern';
 import Footer from './components/Layout/Footer';
+import PageTransition from './components/PageTransition';
 
 // Page Components
 import Home from './pages/Home';
+import Exchange from './pages/Exchange';
 import Services from './pages/Services';
 import About from './pages/About';
 import Contact from './pages/Contact';
@@ -30,13 +32,17 @@ import Wallet from './pages/Wallet';
 import Referrals from './pages/Referrals';
 import UserProfile from './pages/UserProfile';
 import Profile from './pages/Profile';
+import Settings from './pages/Settings';
 import Support from './pages/Support';
 import SupportTickets from './pages/SupportTickets';
+import MoreDigitalProducts from './pages/MoreDigitalProducts';
 import ServicesListing from './pages/ServicesListing';
 import DigitalProducts from './pages/DigitalProducts';
+import Apply from './pages/Apply';
 
 // Auth Components
 import Login from './pages/Login';
+import PhoneLogin from './pages/PhoneLogin';
 import Signup from './pages/Signup';
 import ForgotPassword from './components/Auth/ForgotPassword';
 
@@ -114,10 +120,13 @@ const LayoutWrapper = ({ children }) => {
     '/rewards',
     '/levels',
     '/orders', 
+    '/dashboard/orders',
     '/wallet', 
     '/referrals', 
     '/user-profile',
     '/profile',
+    '/settings',
+    '/setting',
     '/support',
     '/support-tickets',
     '/transactions',
@@ -137,11 +146,13 @@ const LayoutWrapper = ({ children }) => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-900 flex flex-col">
+    <div className="min-h-screen bg-gradient-to-br from-[#0b0f29] via-[#141b4b] to-[#1f2c73] flex flex-col">
       <Header />
       <main className="flex-1 flex">
         <div className="flex-1">
-          {children}
+          <PageTransition>
+            {children}
+          </PageTransition>
         </div>
       </main>
       <Footer />
@@ -162,9 +173,12 @@ function App() {
                   <Route path="/services" element={<ServicesListing />} />
                   <Route path="/services-listing" element={<ServicesListing />} />
                   <Route path="/digital-products" element={<DigitalProducts />} />
+                  <Route path="/apply" element={<Apply />} />
                   <Route path="/about" element={<About />} />
                   <Route path="/contact" element={<Contact />} />
+                  <Route path="/exchange" element={<Exchange />} />
                   <Route path="/login" element={<Login />} />
+                  <Route path="/login/phone" element={<PhoneLogin />} />
                   <Route path="/signup" element={<Signup />} />
                   <Route path="/forgot-password" element={<ForgotPassword />} />
                   
@@ -174,14 +188,18 @@ function App() {
                   <Route path="/rewards" element={<ProtectedRoute><Rewards /></ProtectedRoute>} />
                   <Route path="/levels" element={<ProtectedRoute><Levels /></ProtectedRoute>} />
                   <Route path="/orders" element={<ProtectedRoute><Orders /></ProtectedRoute>} />
+                  <Route path="/dashboard/orders" element={<ProtectedRoute><Orders /></ProtectedRoute>} />
                   <Route path="/transactions" element={<ProtectedRoute><Transactions /></ProtectedRoute>} />
                   <Route path="/wallet" element={<ProtectedRoute><Wallet /></ProtectedRoute>} />
                   <Route path="/referrals" element={<ProtectedRoute><Referrals /></ProtectedRoute>} />
                   <Route path="/user-profile" element={<ProtectedRoute><UserProfile /></ProtectedRoute>} />
                   <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+                  <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
+                  <Route path="/setting" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
                   <Route path="/support" element={<ProtectedRoute><Support /></ProtectedRoute>} />
                   <Route path="/support-tickets" element={<ProtectedRoute><SupportTickets /></ProtectedRoute>} />
                   <Route path="/affiliate-program" element={<ProtectedRoute><AffiliateProgram /></ProtectedRoute>} />
+                  <Route path="/more-digital-products" element={<ProtectedRoute><MoreDigitalProducts /></ProtectedRoute>} />
                   
                   {/* Admin Routes */}
                   <Route path="/admin/users" element={<AdminRoute><ManageUsers /></AdminRoute>} />

@@ -2,12 +2,15 @@ import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useAuth } from '../contexts/AuthContext';
 import { useApp } from '../contexts/AppContext';
-import { doc, getDoc, updateDoc } from 'firebase/firestore';
+import { doc, getDoc, updateDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { db } from '../firebase/config';
 import Card from '../components/Common/Card';
 import Button from '../components/Common/Button';
 import LoadingSpinner from '../components/LoadingSpinner';
 import DashboardLayout from '../components/Dashboard/DashboardLayout';
+import { useConnectModal } from '@rainbow-me/rainbowkit';
+import { useAccount, useSignMessage, useDisconnect } from 'wagmi';
+import walletConnectLogo from '../assets/walletConnect.png';
 
 const Profile = () => {
   const { currentUser } = useAuth();
@@ -15,13 +18,24 @@ const Profile = () => {
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
+  const [walletConnecting, setWalletConnecting] = useState(false);
+  
+  // Wallet connection hooks
+  const { address, isConnected } = useAccount();
+  const { signMessageAsync } = useSignMessage();
+  const { openConnectModal } = useConnectModal();
+  const { disconnect } = useDisconnect();
+  
   const [profileData, setProfileData] = useState({
     name: '',
     email: '',
     phone: '',
     uid: '',
+    referralCode: '',
     joinDate: '',
-    lastLogin: ''
+    lastLogin: '',
+    walletAddress: '',
+    authMethod: ''
   });
   const [editForm, setEditForm] = useState({
     name: '',
@@ -46,6 +60,9 @@ const Profile = () => {
           email: currentUser.email || 'Not provided',
           phone: userData.phone || 'Not provided',
           uid: currentUser.uid,
+          referralCode: userData.referralCode || 'Not provided',
+          walletAddress: userData.walletAddress || 'Not connected',
+          authMethod: userData.authMethod || 'email',
           joinDate: userData.createdAt ? 
             new Date(userData.createdAt.seconds * 1000).toLocaleDateString('en-US', {
               year: 'numeric',
@@ -132,6 +149,65 @@ const Profile = () => {
       phone: profileData.phone === 'Not provided' ? '' : profileData.phone
     });
     setIsEditing(false);
+  };
+
+  const handleWalletConnect = async () => {
+    try {
+      setWalletConnecting(true);
+      
+      if (!isConnected || !address) {
+        if (openConnectModal) {
+          openConnectModal();
+          return;
+        }
+        addNotification('Wallet modal unavailable. Please ensure Web3Provider is set up.', 'error');
+        return;
+      }
+      
+      const signature = await signMessageAsync({ message: 'Connect wallet to DigiLinex profile' });
+      if (!signature) {
+        addNotification('Signature was not obtained. Please try again.', 'error');
+        return;
+      }
+
+      // Update user document with wallet address
+      await setDoc(doc(db, 'users', currentUser.uid), {
+        walletAddress: address,
+        walletSignature: signature,
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+
+      // Update local state
+      setProfileData(prev => ({
+        ...prev,
+        walletAddress: address
+      }));
+
+      addNotification('Wallet connected successfully!', 'success');
+    } catch (error) {
+      console.error('Wallet connection error:', error);
+      addNotification(error?.message || 'Failed to connect wallet. Please try again.', 'error');
+    } finally {
+      setWalletConnecting(false);
+    }
+  };
+
+  const handleWalletDisconnect = async () => {
+    try {
+      if (disconnect) disconnect();
+      if (currentUser?.uid) {
+        await setDoc(doc(db, 'users', currentUser.uid), {
+          walletAddress: '',
+          walletSignature: '',
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+      }
+      setProfileData(prev => ({ ...prev, walletAddress: 'Not connected' }));
+      addNotification('Wallet disconnected.', 'success');
+    } catch (e) {
+      console.error('Wallet disconnect error:', e);
+      addNotification(e?.message || 'Failed to disconnect wallet.', 'error');
+    }
   };
 
   if (loading) {
@@ -295,17 +371,17 @@ const Profile = () => {
                   )}
                 </div>
 
-                {/* User ID Field */}
+                {/* User ID / Referral Code Field */}
                 <div className="space-y-2">
                   <label className="block text-sm font-medium text-gray-300">
-                    User ID
+                    User ID / Referral Code
                   </label>
                   <div className="flex items-center space-x-2">
                     <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
                     </svg>
                     <span className="text-white font-mono text-sm bg-gray-800 px-2 py-1 rounded">
-                      {profileData.uid}
+                      {profileData.referralCode}
                     </span>
                   </div>
                 </div>
@@ -336,6 +412,38 @@ const Profile = () => {
                     </svg>
                     <span className="text-white font-medium">
                       {profileData.lastLogin}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Wallet Address Field */}
+                <div className="space-y-2">
+                  <label className="block text-sm font-medium text-gray-300">
+                    Wallet Address
+                  </label>
+                  <div className="flex items-center space-x-2">
+                    <img src={walletConnectLogo} alt="Wallet" className="w-5 h-5" />
+                    {profileData.walletAddress === 'Not connected' ? (
+                      <span className="text-gray-400 italic">Not connected</span>
+                    ) : (
+                      <span className="text-white font-mono text-sm bg-gray-800 px-2 py-1 rounded">
+                        {profileData.walletAddress.slice(0, 6)}...{profileData.walletAddress.slice(-4)}
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                {/* Authentication Method Field */}
+                <div className="space-y-2">
+                  <label className="block text-sm font-medium text-gray-300">
+                    Login Method
+                  </label>
+                  <div className="flex items-center space-x-2">
+                    <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                    </svg>
+                    <span className="text-white font-medium capitalize">
+                      {profileData.authMethod}
                     </span>
                   </div>
                 </div>
@@ -385,6 +493,57 @@ const Profile = () => {
                       <p className="font-medium text-white">Account Secured</p>
                       <p className="text-sm text-gray-400">Protected by Firebase Auth</p>
                     </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Wallet Connection Section */}
+              <div className="mt-6 p-4 bg-gray-800/50 rounded-lg border border-gray-700">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center space-x-3">
+                    <img src={walletConnectLogo} alt="WalletConnect" className="w-8 h-8" />
+                    <div>
+                      <p className="font-medium text-white">Wallet Connection</p>
+                      <p className="text-sm text-gray-400">
+                        {profileData.walletAddress === 'Not connected' 
+                          ? 'Connect your wallet for Web3 features' 
+                          : `Connected: ${profileData.walletAddress.slice(0, 6)}...${profileData.walletAddress.slice(-4)}`
+                        }
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <Button
+                      onClick={handleWalletConnect}
+                      disabled={walletConnecting}
+                      className={`${
+                        profileData.walletAddress === 'Not connected'
+                          ? 'bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white border-0'
+                          : 'bg-green-600 hover:bg-green-700 text-white border-green-600 hover:border-green-700'
+                      } transition-all duration-200`}
+                    >
+                      {walletConnecting ? (
+                        <>
+                          <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
+                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                          </svg>
+                          Connecting...
+                        </>
+                      ) : profileData.walletAddress === 'Not connected' ? (
+                        'Connect Wallet'
+                      ) : (
+                        'Reconnect'
+                      )}
+                    </Button>
+                    {profileData.walletAddress !== 'Not connected' && (
+                      <Button
+                        onClick={handleWalletDisconnect}
+                        className="bg-gray-600 hover:bg-gray-700 text-white border-gray-600 hover:border-gray-700"
+                      >
+                        Disconnect
+                      </Button>
+                    )}
                   </div>
                 </div>
               </div>

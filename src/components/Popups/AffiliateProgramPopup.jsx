@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   XMarkIcon, 
@@ -8,21 +8,29 @@ import {
   CheckCircleIcon,
   ExclamationCircleIcon
 } from '@heroicons/react/24/outline';
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
-import { db } from '../../firebase/config';
+import { joinAffiliateProgram } from '../../firebase/firestore';
 import { useAuth } from '../../contexts/AuthContext';
 
-const AffiliateProgramPopup = ({ isOpen, onClose }) => {
-  const { user } = useAuth();
+const AffiliateProgramPopup = ({ isOpen, onClose, existingReferralCode }) => {
+  const { currentUser } = useAuth();
   const [formData, setFormData] = useState({
     name: '',
-    email: user?.email || '',
-    referralCode: ''
+    email: currentUser?.email || '',
+    referralCode: existingReferralCode || ''
   });
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState(null); // 'success' | 'error'
   const [submitMessage, setSubmitMessage] = useState('');
+
+  useEffect(() => {
+    // Update defaults if user or referral code changes while modal is open
+    setFormData(prev => ({
+      ...prev,
+      email: currentUser?.email || '',
+      referralCode: existingReferralCode || prev.referralCode || ''
+    }));
+  }, [currentUser?.email, existingReferralCode]);
 
   // Validate email format
   const validateEmail = (email) => {
@@ -64,19 +72,33 @@ const AffiliateProgramPopup = ({ isOpen, onClose }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!validateForm()) return;
     setIsSubmitting(true);
 
     try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      
-      // Show success message
-      alert('Successfully joined the affiliate program! We will contact you soon.');
-      
-      // Reset form and close modal
-      setFormData({ name: '', email: '', referralCode: '' });
-      handleClose();
+      if (!currentUser?.uid) {
+        throw new Error('You need to be logged in to apply.');
+      }
+
+      const res = await joinAffiliateProgram(currentUser.uid, {
+        name: formData.name,
+        email: formData.email,
+        referralCode: formData.referralCode?.trim() || null
+      });
+
+      if (res.success) {
+        setSubmitStatus('success');
+        setSubmitMessage('Application submitted! We will review and notify you.');
+        alert('Successfully joined the affiliate program! We will contact you soon.');
+        // Reset form and close modal
+        setFormData({ name: '', email: currentUser?.email || '', referralCode: existingReferralCode || '' });
+        handleClose();
+      } else {
+        throw new Error(res.error || 'Failed to submit application');
+      }
     } catch (error) {
+      setSubmitStatus('error');
+      setSubmitMessage(error.message || 'Failed to join affiliate program. Please try again.');
       alert('Failed to join affiliate program. Please try again.');
     } finally {
       setIsSubmitting(false);
@@ -88,8 +110,8 @@ const AffiliateProgramPopup = ({ isOpen, onClose }) => {
     if (!isSubmitting) {
       setFormData({
         name: '',
-        email: user?.email || '',
-        referralCode: ''
+        email: currentUser?.email || '',
+        referralCode: existingReferralCode || ''
       });
       setErrors({});
       setSubmitStatus(null);

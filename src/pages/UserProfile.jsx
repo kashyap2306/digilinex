@@ -247,7 +247,8 @@ const UserProfile = () => {
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center">
               <div className="w-20 h-20 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white text-3xl font-bold mr-6">
-                {profileData.avatar}
+
+                {profileData.avatar && profileData.avatar.startsWith('https://images.unsplash.com') ? '👤' : profileData.avatar}
               </div>
               <div>
                 <motion.h1

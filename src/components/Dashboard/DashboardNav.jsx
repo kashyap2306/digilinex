@@ -31,7 +31,7 @@ const DashboardNav = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isShortcutsPanelOpen, setIsShortcutsPanelOpen] = useState(false);
   const [isDataExportOpen, setIsDataExportOpen] = useState(false);
-  const [isAffiliateSignupOpen, setIsAffiliateSignupOpen] = useState(false);
+
   const [isServicePopupOpen, setIsServicePopupOpen] = useState(false);
   const [currentUser, setCurrentUser] = useState({
     id: 'user123',
@@ -124,6 +124,16 @@ const DashboardNav = () => {
       )
     },
     {
+      name: 'More Digital Products',
+      path: '/more-digital-products',
+      icon: (
+        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6a2 2 0 012-2h3l2 3h7a2 2 0 012 2v9a2 2 0 01-2 2H6a2 2 0 01-2-2V6z" />
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 11h8M8 15h6" />
+        </svg>
+      )
+    },
+    {
       name: 'Transactions',
       path: '/transactions',
       icon: (
@@ -209,21 +219,21 @@ const DashboardNav = () => {
   return (
     <>
       {/* Desktop Sidebar */}
-      <div className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 lg:z-50 lg:bg-gray-900 lg:border-r lg:border-gray-700">
-        <div className="flex flex-col flex-grow pt-5 pb-4 overflow-y-auto">
+      <div className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 lg:z-50 lg:bg-gray-900/95 lg:backdrop-blur-sm lg:border-r lg:border-gray-700/50">
+        <div className="flex flex-col flex-grow pt-6 pb-4 overflow-y-auto">
           {/* Logo */}
-          <div className="flex items-center flex-shrink-0 px-4 mb-2">
-            <Link to="/" className="flex items-center space-x-3">
-              <div className="w-10 h-10 bg-gradient-to-r from-cyan-500 to-purple-600 rounded-xl flex items-center justify-center shadow-lg">
+          <div className="px-6 mb-8">
+            <Link to="/" className="flex items-center space-x-3 group">
+              <div className="w-10 h-10 bg-gradient-to-r from-cyan-500 to-purple-600 rounded-xl flex items-center justify-center shadow-lg group-hover:shadow-xl transition-all duration-300 group-hover:scale-105">
                 <span className="text-white font-bold text-lg">DL</span>
               </div>
-              <span className="text-2xl font-bold text-white tracking-tight">DigiLinex</span>
+              <span className="text-2xl font-bold text-white tracking-tight group-hover:text-cyan-300 transition-colors duration-300">DigiLinex</span>
             </Link>
           </div>
 
           {/* User Info */}
-          <div className="mt-6 px-4">
-            <div className="flex items-center p-4 bg-gray-800/50 rounded-xl border border-gray-700/50 backdrop-blur-sm">
+          <div className="px-6 mb-8">
+            <div className="flex items-center p-4 bg-gray-800/60 rounded-2xl border border-gray-700/50 backdrop-blur-sm hover:bg-gray-800/80 transition-all duration-300 hover:border-gray-600/50 hover:shadow-lg">
               <div className="w-12 h-12 bg-gradient-to-r from-cyan-500 to-purple-600 rounded-full flex items-center justify-center shadow-lg">
                 <span className="text-white font-semibold text-lg">
                   {currentUser?.displayName?.charAt(0) || currentUser?.email?.charAt(0) || 'U'}
@@ -241,41 +251,43 @@ const DashboardNav = () => {
           </div>
 
           {/* Navigation */}
-          <nav className="mt-8 flex-1 px-3 space-y-2">
+          <nav className="flex-1 px-4 space-y-1">
             {menuItems.filter(item => !item.hidden).map((item) => (
               item.isButton ? (
                 <button
                   key={item.name}
                   onClick={item.action}
-                  className={`group flex items-center w-full px-4 py-3 text-sm font-medium rounded-xl transition-all duration-200 gap-3 ${
-                    item.className || 'text-gray-300 hover:bg-gradient-to-r hover:from-gray-800/70 hover:to-gray-700/70 hover:text-white hover:shadow-lg'
+                  className={`group flex items-center w-full px-4 py-3 text-sm font-medium rounded-xl transition-all duration-300 gap-3 hover:scale-[1.02] ${
+                    item.className || 'text-gray-300 hover:bg-gradient-to-r hover:from-gray-800/70 hover:to-gray-700/70 hover:text-white hover:shadow-lg hover:border-gray-600/30 border border-transparent'
                   }`}
                 >
-                  <span className="flex-shrink-0 w-5 h-5 transition-colors">
+                  <span className="flex-shrink-0 w-5 h-5 transition-all duration-300 group-hover:scale-110">
                     {item.icon}
                   </span>
-                  {item.name}
+                  <span className="font-medium">{item.name}</span>
                 </button>
               ) : (
-                  <Link
-                    key={item.name}
-                    to={item.path}
-                    className={`group flex items-center px-4 py-3 text-sm font-medium rounded-xl transition-all duration-200 gap-3 ${
-                      isActive(item.path)
-                        ? 'bg-gradient-to-r from-cyan-600 to-purple-600 text-white shadow-lg border-l-4 border-blue-500'
-                        : 'text-gray-300 hover:bg-gradient-to-r hover:from-gray-800/70 hover:to-gray-700/70 hover:text-white hover:shadow-lg'
-                    }`}
-                    onClick={() => {
-                      // Don't close menu when clicking Wallet to allow tab navigation
-                      if (item.name !== 'Wallet') {
-                        // For other items, close the menu after navigation
-                      }
-                    }}
-                  >
-                  <span className={`flex-shrink-0 w-5 h-5 transition-colors ${isActive(item.path) ? 'text-cyan-200' : 'text-gray-400 group-hover:text-cyan-400'}`}>
+                <Link
+                  key={item.name}
+                  to={item.path}
+                  className={`group flex items-center px-4 py-3 text-sm font-medium rounded-xl transition-all duration-300 gap-3 hover:scale-[1.02] border ${
+                    isActive(item.path)
+                      ? 'bg-gradient-to-r from-cyan-600/90 to-purple-600/90 text-white shadow-lg border-cyan-500/50 backdrop-blur-sm'
+                      : 'text-gray-300 hover:bg-gradient-to-r hover:from-gray-800/70 hover:to-gray-700/70 hover:text-white hover:shadow-lg hover:border-gray-600/30 border-transparent'
+                  }`}
+                  onClick={() => {
+                    // Don't close menu when clicking Wallet to allow tab navigation
+                    if (item.name !== 'Wallet') {
+                      // For other items, close the menu after navigation
+                    }
+                  }}
+                >
+                  <span className={`flex-shrink-0 w-5 h-5 transition-all duration-300 group-hover:scale-110 ${
+                    isActive(item.path) ? 'text-cyan-200' : 'text-gray-400 group-hover:text-cyan-400'
+                  }`}>
                     {item.icon}
                   </span>
-                  {item.name}
+                  <span className="font-medium">{item.name}</span>
                 </Link>
               )
             ))}
@@ -283,8 +295,9 @@ const DashboardNav = () => {
             {/* Admin Section */}
             {currentUser?.role === 'admin' && (
               <>
-                <div className="pt-6 mt-6 border-t border-gray-700/50">
-                  <p className="px-4 text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">
+                <div className="pt-8 mt-6 border-t border-gray-700/50">
+                  <p className="px-4 text-xs font-bold text-gray-400 uppercase tracking-widest mb-4 flex items-center gap-2">
+                    <SparklesIcon className="w-4 h-4" />
                     Admin Panel
                   </p>
                 </div>
@@ -292,16 +305,18 @@ const DashboardNav = () => {
                   <Link
                     key={item.name}
                     to={item.path}
-                    className={`group flex items-center px-4 py-3 text-sm font-medium rounded-xl transition-all duration-200 gap-3 ${
+                    className={`group flex items-center px-4 py-3 text-sm font-medium rounded-xl transition-all duration-300 gap-3 hover:scale-[1.02] border ${
                       isActive(item.path)
-                        ? 'bg-gradient-to-r from-red-600 to-pink-600 text-white shadow-lg border-l-4 border-red-500'
-                        : 'text-gray-300 hover:bg-gradient-to-r hover:from-gray-800/70 hover:to-gray-700/70 hover:text-white hover:shadow-lg'
+                        ? 'bg-gradient-to-r from-red-600/90 to-pink-600/90 text-white shadow-lg border-red-500/50 backdrop-blur-sm'
+                        : 'text-gray-300 hover:bg-gradient-to-r hover:from-gray-800/70 hover:to-gray-700/70 hover:text-white hover:shadow-lg hover:border-gray-600/30 border-transparent'
                     }`}
                   >
-                    <span className={`flex-shrink-0 w-5 h-5 transition-colors ${isActive(item.path) ? 'text-red-200' : 'text-gray-400 group-hover:text-red-400'}`}>
+                    <span className={`flex-shrink-0 w-5 h-5 transition-all duration-300 group-hover:scale-110 ${
+                      isActive(item.path) ? 'text-red-200' : 'text-gray-400 group-hover:text-red-400'
+                    }`}>
                       {item.icon}
                     </span>
-                    {item.name}
+                    <span className="font-medium">{item.name}</span>
                   </Link>
                 ))}
               </>
@@ -309,15 +324,15 @@ const DashboardNav = () => {
           </nav>
 
           {/* Logout Button */}
-          <div className="flex-shrink-0 px-3 pb-6 border-t border-gray-700/50 bg-gray-800/30">
+          <div className="flex-shrink-0 px-4 pb-6 pt-4 border-t border-gray-700/50 bg-gray-800/20">
             <button
               onClick={handleLogout}
-              className="group flex items-center w-full px-4 py-3 text-sm font-semibold text-red-400 rounded-xl hover:bg-red-900/30 hover:text-red-300 transition-all duration-200 mt-4 border border-red-400/20 hover:border-red-400/40"
+              className="group flex items-center w-full px-4 py-3 text-sm font-semibold text-red-400 rounded-xl hover:bg-red-900/40 hover:text-red-300 transition-all duration-300 border border-red-400/20 hover:border-red-400/50 hover:shadow-lg hover:scale-[1.02]"
             >
-              <svg className="mr-4 flex-shrink-0 w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="mr-4 flex-shrink-0 w-5 h-5 transition-all duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
               </svg>
-              Logout
+              <span className="font-medium">Logout</span>
             </button>
           </div>
         </div>
@@ -325,11 +340,11 @@ const DashboardNav = () => {
 
       {/* Mobile Top Navigation */}
       <div className="lg:hidden">
-        <div className="flex items-center justify-between h-16 px-4 bg-gray-900 border-b border-gray-700">
+        <div className="flex items-center justify-between h-16 px-4 bg-gray-900/95 backdrop-blur-sm border-b border-gray-700/50">
           {/* Mobile menu button */}
           <button
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="relative inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-300 hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-cyan-500 transition-all duration-300"
+            className="relative inline-flex items-center justify-center p-2 rounded-xl text-gray-400 hover:text-gray-300 hover:bg-gray-800/60 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-cyan-500 transition-all duration-300 hover:scale-105"
           >
             <div className="w-6 h-6 flex flex-col justify-center items-center">
               {/* Top line */}
@@ -354,11 +369,11 @@ const DashboardNav = () => {
           </button>
 
           {/* Logo */}
-          <Link to="/" className="flex items-center space-x-2">
-            <div className="w-8 h-8 bg-gradient-to-r from-cyan-500 to-purple-600 rounded-lg flex items-center justify-center">
+          <Link to="/" className="flex items-center space-x-2 group">
+            <div className="w-8 h-8 bg-gradient-to-r from-cyan-500 to-purple-600 rounded-lg flex items-center justify-center group-hover:shadow-lg transition-all duration-300 group-hover:scale-105">
               <span className="text-white font-bold text-sm">DL</span>
             </div>
-            <span className="text-xl font-bold text-white">DigiLinex</span>
+            <span className="text-xl font-bold text-white group-hover:text-cyan-300 transition-colors duration-300">DigiLinex</span>
           </Link>
 
           {/* Right side - Search, Shortcuts, Export, Theme, Notifications and User menu */}
@@ -388,9 +403,9 @@ const DashboardNav = () => {
             <div className="relative">
             <button
               onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
-              className="flex items-center p-2 rounded-full text-gray-400 hover:text-gray-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-cyan-500"
+              className="flex items-center p-2 rounded-full text-gray-400 hover:text-gray-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-cyan-500 hover:bg-gray-800/60 transition-all duration-300 hover:scale-105"
             >
-              <div className="w-8 h-8 bg-gradient-to-r from-cyan-500 to-purple-600 rounded-full flex items-center justify-center">
+              <div className="w-8 h-8 bg-gradient-to-r from-cyan-500 to-purple-600 rounded-full flex items-center justify-center shadow-lg">
                 <span className="text-white font-semibold text-sm">
                   {currentUser?.displayName?.charAt(0) || currentUser?.email?.charAt(0) || 'U'}
                 </span>
@@ -454,19 +469,15 @@ const DashboardNav = () => {
                 animate={{ x: 0 }}
                 exit={{ x: '-100%' }}
                 transition={{ type: 'tween', duration: 0.3 }}
-                className="fixed inset-y-0 left-0 z-50 w-64 bg-gray-900 border-r border-gray-700 shadow-xl lg:hidden"
+                className="fixed inset-y-0 left-0 z-50 w-64 bg-gray-900/90 backdrop-blur-sm border-r border-gray-700/50 shadow-xl lg:hidden"
               >
                 <div className="flex flex-col h-full">
                   <div className="flex items-center justify-between h-16 px-4 border-b border-gray-700/50 bg-gray-800/50">
-                    <Link to="/" className="flex items-center space-x-3">
-                      <div className="w-10 h-10 bg-gradient-to-r from-cyan-500 to-purple-600 rounded-xl flex items-center justify-center shadow-lg">
-                        <span className="text-white font-bold text-lg">DL</span>
-                      </div>
-                      <span className="text-xl font-bold text-white tracking-tight">DigiLinex</span>
-                    </Link>
+                    {/* Close Button Only - Logo removed to avoid duplication */}
+                    <div className="flex-1" />
                     <button
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className="p-2 rounded-xl text-gray-400 hover:text-white hover:bg-gray-700/50 transition-all duration-200"
+                      className="p-2 rounded-xl text-gray-400 hover:text-white hover:bg-gray-700/50 transition-all duration-300 hover:scale-105"
                     >
                       <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -474,35 +485,36 @@ const DashboardNav = () => {
                     </button>
                   </div>
 
-                  <div className="flex-1 px-3 py-6 space-y-2 overflow-y-auto">
+                  <div className="flex-1 px-4 py-6 space-y-1 overflow-y-auto">
                     {menuItems.filter(item => !item.hidden).map((item) => (
                       item.isButton ? (
                         <button
                           key={item.name}
                           onClick={item.action}
-                          className={`group flex items-center w-full px-4 py-3 text-base font-medium rounded-xl transition-all duration-200 gap-3 ${
-                            item.className || 'text-gray-300 hover:bg-gradient-to-r hover:from-gray-800/70 hover:to-gray-700/70 hover:text-white hover:shadow-lg'
+                          className={`group flex items-center w-full px-4 py-3 text-base font-medium rounded-xl transition-all duration-300 gap-3 hover:scale-[1.02] ${
+                            item.className || 'text-gray-300 hover:bg-gradient-to-r hover:from-gray-800/70 hover:to-gray-700/70 hover:text-white hover:shadow-lg hover:border-gray-600/30 border border-transparent'
                           }`}
                         >
-                          <span className="flex-shrink-0 w-5 h-5 transition-colors">
+                          <span className="flex-shrink-0 w-5 h-5 transition-all duration-300 group-hover:scale-110">
                             {item.icon}
                           </span>
-                          {item.name}
+                          <span className="font-medium">{item.name}</span>
                         </button>
                       ) : (
                         <Link
                           key={item.name}
                           to={item.path}
-                          className={`group flex items-center px-4 py-3 text-base font-medium rounded-xl transition-all duration-200 gap-3 ${
+                          className={`group flex items-center px-4 py-3 text-base font-medium rounded-xl transition-all duration-300 gap-3 hover:scale-[1.02] border ${
                             isActive(item.path)
-                              ? 'bg-gradient-to-r from-cyan-600 to-purple-600 text-white shadow-lg border-l-4 border-blue-500'
-                              : 'text-gray-300 hover:bg-gradient-to-r hover:from-gray-800/70 hover:to-gray-700/70 hover:text-white hover:shadow-lg'
+                              ? 'bg-gradient-to-r from-cyan-600/90 to-purple-600/90 text-white shadow-lg border-cyan-500/50 backdrop-blur-sm'
+                              : 'text-gray-300 hover:bg-gradient-to-r hover:from-gray-800/70 hover:to-gray-700/70 hover:text-white hover:shadow-lg hover:border-gray-600/30 border-transparent'
                           }`}
+                          onClick={() => setIsMobileMenuOpen(false)}
                         >
-                          <span className={`flex-shrink-0 w-5 h-5 transition-colors ${isActive(item.path) ? 'text-cyan-200' : 'text-gray-400 group-hover:text-cyan-400'}`}>
+                          <span className={`flex-shrink-0 w-5 h-5 transition-all duration-300 group-hover:scale-110 ${isActive(item.path) ? 'text-cyan-200' : 'text-gray-400 group-hover:text-cyan-400'}`}>
                             {item.icon}
                           </span>
-                          {item.name}
+                          <span className="font-medium">{item.name}</span>
                         </Link>
                       )
                     ))}
@@ -510,8 +522,9 @@ const DashboardNav = () => {
                     {/* Admin Section */}
                     {currentUser?.role === 'admin' && (
                       <>
-                        <div className="pt-6 mt-6 border-t border-gray-700/50">
-                          <p className="px-4 text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">
+                        <div className="pt-8 mt-6 border-t border-gray-700/50">
+                          <p className="px-4 text-xs font-bold text-gray-400 uppercase tracking-widest mb-4 flex items-center gap-2">
+                            <SparklesIcon className="w-4 h-4" />
                             Admin Panel
                           </p>
                         </div>
@@ -519,31 +532,32 @@ const DashboardNav = () => {
                           <Link
                             key={item.name}
                             to={item.path}
-                            className={`group flex items-center px-4 py-3 text-base font-medium rounded-xl transition-all duration-200 gap-3 ${
+                            className={`group flex items-center px-4 py-3 text-base font-medium rounded-xl transition-all duration-300 gap-3 hover:scale-[1.02] border ${
                               isActive(item.path)
-                                ? 'bg-gradient-to-r from-red-600 to-pink-600 text-white shadow-lg border-l-4 border-red-500'
-                                : 'text-gray-300 hover:bg-gradient-to-r hover:from-gray-800/70 hover:to-gray-700/70 hover:text-white hover:shadow-lg'
+                                ? 'bg-gradient-to-r from-red-600/90 to-pink-600/90 text-white shadow-lg border-red-500/50 backdrop-blur-sm'
+                                : 'text-gray-300 hover:bg-gradient-to-r hover:from-gray-800/70 hover:to-gray-700/70 hover:text-white hover:shadow-lg hover:border-gray-600/30 border-transparent'
                             }`}
+                            onClick={() => setIsMobileMenuOpen(false)}
                           >
-                            <span className={`flex-shrink-0 w-5 h-5 transition-colors ${isActive(item.path) ? 'text-red-200' : 'text-gray-400 group-hover:text-red-400'}`}>
+                            <span className={`flex-shrink-0 w-5 h-5 transition-all duration-300 group-hover:scale-110 ${isActive(item.path) ? 'text-red-200' : 'text-gray-400 group-hover:text-red-400'}`}>
                               {item.icon}
                             </span>
-                            {item.name}
+                            <span className="font-medium">{item.name}</span>
                           </Link>
                         ))}
                       </>
                     )}
                   </div>
 
-                  <div className="flex-shrink-0 px-3 pb-6 border-t border-gray-700/50 bg-gray-800/30">
+                  <div className="flex-shrink-0 px-4 pb-6 pt-4 border-t border-gray-700/50 bg-gray-800/20">
                     <button
                       onClick={handleLogout}
-                      className="group flex items-center w-full px-4 py-3 text-base font-semibold text-red-400 rounded-xl hover:bg-red-900/30 hover:text-red-300 transition-all duration-200 mt-4 border border-red-400/20 hover:border-red-400/40"
+                      className="group flex items-center w-full px-4 py-3 text-base font-semibold text-red-400 rounded-xl hover:bg-red-900/40 hover:text-red-300 transition-all duration-300 border border-red-400/20 hover:border-red-400/50 hover:shadow-lg hover:scale-[1.02]"
                     >
-                      <svg className="mr-4 flex-shrink-0 w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg className="mr-4 flex-shrink-0 w-5 h-5 transition-all duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
                       </svg>
-                      Logout
+                      <span className="font-medium">Logout</span>
                     </button>
                   </div>
                 </div>
@@ -580,12 +594,7 @@ const DashboardNav = () => {
         onClose={() => setIsDataExportOpen(false)}
       />
 
-      {/* Affiliate Signup Modal */}
-      <AffiliateSignupForm
-        isOpen={isAffiliateSignupOpen}
-        onClose={() => setIsAffiliateSignupOpen(false)}
-        onSubmit={handleAffiliateSubmit}
-      />
+
 
       {/* Service Popup Modal */}
       <AnimatePresence>

@@ -15,7 +15,7 @@ import {
   XMarkIcon 
 } from '@heroicons/react/24/outline';
 import { createSupportTicket, getUserSupportTickets, updateSupportTicket } from '../firebase/firestore';
-import { getStatusConfig, getPriorityConfig, getStatCardConfig } from '../utils/statusUtils';
+import { getStatusConfig, getPriorityConfig, getStatCardConfig, getTicketStatusOptions } from '../utils/statusUtils';
 
 const SupportTickets = () => {
   const { user } = useAuth();
@@ -38,6 +38,8 @@ const SupportTickets = () => {
   });
   const [replyMessage, setReplyMessage] = useState('');
   const [attachments, setAttachments] = useState([]);
+
+  const statusOptions = getTicketStatusOptions();
 
   // Mock data - Replace with Firebase data
   useEffect(() => {
@@ -248,7 +250,7 @@ const SupportTickets = () => {
 
   // Get priority and status options from utility functions
   const priorityOptions = getPriorityConfig();
-  const statusOptions = getStatusConfig();
+
 
   const sortedTickets = [...filteredTickets].sort((a, b) => {
     switch (sortBy) {

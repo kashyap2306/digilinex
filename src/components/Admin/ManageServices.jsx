@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import Card, { StatsCard } from '../Common/Card';
 import Modal, { ConfirmationModal, FormModal } from '../Common/Modal';
 import Button from '../Common/Button';
+import DataTable from './DataTable';
 
 const ManageServices = () => {
   const [services, setServices] = useState([]);
@@ -345,134 +346,93 @@ const ManageServices = () => {
         </div>
       </Card>
 
-      {/* Services Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-        {currentServices.map((service) => (
-          <Card key={service.id} className="overflow-hidden" hover>
-            <div className="relative">
-              <div className="text-6xl text-center py-8 bg-gray-50">{service.icon}</div>
-              {service.featured && (
-                <div className="absolute top-2 left-2 bg-yellow-500 text-white px-2 py-1 rounded-full text-xs font-semibold">
-                  Featured
-                </div>
-              )}
-              <div className={`absolute top-2 right-2 px-2 py-1 text-xs font-semibold rounded-full ${getStatusColor(service.status)}`}>
-                {service.status}
+      {/* Services Table */}
+      <DataTable
+        data={filteredServices}
+        columns={[
+          {
+            key: 'icon',
+            label: 'Icon',
+            render: (value) => <span className="text-2xl">{value}</span>
+          },
+          {
+            key: 'name',
+            label: 'Service Name',
+            sortable: true,
+            render: (value, row) => (
+              <div>
+                <div className="font-semibold text-gray-900">{value}</div>
+                <div className="text-sm text-gray-500">{row.category}</div>
               </div>
-            </div>
-            
-            <div className="p-4">
-              <div className="flex items-center justify-between mb-2">
-                <span className={`px-2 py-1 text-xs font-semibold rounded-full ${getCategoryColor(service.category)}`}>
-                  {service.category}
-                </span>
-                <div className="flex">{renderStars(service.rating)}</div>
+            )
+          },
+          {
+            key: 'price',
+            label: 'Price',
+            sortable: true,
+            render: (value, row) => (
+              <div>
+                <span className="font-bold text-green-600">${value}</span>
+                {row.originalPrice > value && (
+                  <span className="text-sm text-gray-500 line-through ml-2">${row.originalPrice}</span>
+                )}
               </div>
-              
-              <h3 className="font-bold text-gray-900 mb-2 line-clamp-2">{service.name}</h3>
-              <p className="text-gray-600 text-sm mb-3 line-clamp-2">{service.description}</p>
-              
-              <div className="flex items-center justify-between mb-3">
-                <div className="flex items-center space-x-2">
-                  <span className="text-lg font-bold text-green-600">${service.price}</span>
-                  {service.originalPrice > service.price && (
-                    <span className="text-sm text-gray-500 line-through">${service.originalPrice}</span>
-                  )}
-                </div>
-                <span className="text-sm text-gray-500">({service.reviews} reviews)</span>
+            )
+          },
+          {
+            key: 'status',
+            label: 'Status',
+            sortable: true,
+            render: (value) => (
+              <span className={`px-2 py-1 text-xs font-semibold rounded-full ${getStatusColor(value)}`}>
+                {value}
+              </span>
+            )
+          },
+          {
+            key: 'totalOrders',
+            label: 'Orders',
+            sortable: true
+          },
+          {
+            key: 'revenue',
+            label: 'Revenue',
+            sortable: true,
+            render: (value) => `$${value.toFixed(2)}`
+          },
+          {
+            key: 'rating',
+            label: 'Rating',
+            sortable: true,
+            render: (value, row) => (
+              <div className="flex items-center space-x-1">
+                <span className="font-semibold">{value}</span>
+                <span className="text-sm text-gray-500">({row.reviews})</span>
               </div>
-              
-              <div className="text-sm text-gray-600 mb-4">
-                <div>Orders: {service.totalOrders}</div>
-                <div>Revenue: ${service.revenue.toFixed(2)}</div>
-              </div>
-              
-              <div className="flex space-x-2">
-                <button
-                  onClick={() => handleViewService(service)}
-                  className="flex-1 bg-blue-600 text-white py-2 px-3 rounded-lg hover:bg-blue-700 transition duration-300 text-sm font-semibold"
-                >
-                  View
-                </button>
-                <button
-                  onClick={() => handleEditService(service)}
-                  className="bg-gray-100 text-gray-700 py-2 px-3 rounded-lg hover:bg-gray-200 transition duration-300 text-sm font-semibold"
-                >
-                  Edit
-                </button>
-              </div>
-              
-              <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-200">
-                <div className="flex items-center space-x-2">
-                  <label className="text-sm text-gray-600">Featured:</label>
-                  <input
-                    type="checkbox"
-                    checked={service.featured}
-                    onChange={() => handleFeaturedToggle(service.id)}
-                    className="rounded"
-                  />
-                </div>
-                
-                <select
-                  value={service.status}
-                  onChange={(e) => handleStatusChange(service.id, e.target.value)}
-                  className="text-xs border border-gray-300 rounded px-2 py-1"
-                >
-                  <option value="active">Active</option>
-                  <option value="inactive">Inactive</option>
-                  <option value="draft">Draft</option>
-                </select>
-                
-                <button
-                  onClick={() => handleDeleteService(service)}
-                  className="text-red-600 hover:text-red-900 text-sm"
-                >
-                  Delete
-                </button>
-              </div>
-            </div>
-          </Card>
-        ))}
-      </div>
-
-      {/* Pagination */}
-      {totalPages > 1 && (
-        <Card>
-          <div className="flex items-center justify-between">
-            <div className="text-sm text-gray-700">
-              Showing {indexOfFirstService + 1} to {Math.min(indexOfLastService, filteredServices.length)} of {filteredServices.length} results
-            </div>
-            <div className="flex space-x-2">
-              <Button
-                variant="secondary"
-                size="small"
-                disabled={currentPage === 1}
-                onClick={() => setCurrentPage(currentPage - 1)}
-              >
-                Previous
-              </Button>
-              {[...Array(totalPages)].map((_, i) => (
-                <Button
-                  key={i + 1}
-                  variant={currentPage === i + 1 ? "primary" : "secondary"}
-                  size="small"
-                  onClick={() => setCurrentPage(i + 1)}
-                >
-                  {i + 1}
-                </Button>
-              ))}
-              <Button
-                variant="secondary"
-                size="small"
-                disabled={currentPage === totalPages}
-                onClick={() => setCurrentPage(currentPage + 1)}
-              >
-                Next
-              </Button>
-            </div>
-          </div>
-        </Card>
-      )}
+            )
+          }
+        ]}
+        actions={[
+          {
+            label: 'View',
+            onClick: handleViewService,
+            variant: 'primary'
+          },
+          {
+            label: 'Edit',
+            onClick: handleEditService,
+            variant: 'secondary'
+          },
+          {
+            label: 'Delete',
+            onClick: handleDeleteService,
+            variant: 'danger'
+          }
+        ]}
+        searchable={true}
+        searchPlaceholder="Search services..."
+        itemsPerPage={10}
+      />
 
       {/* Service Details Modal */}
       <Modal

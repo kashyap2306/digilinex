@@ -25,10 +25,13 @@
 }
 
 body {
-  background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 50%, #0f0f0f 100%);
+  /* Deep blue + violet gradient inspired by Arbique.com */
+  background: radial-gradient(ellipse at center, rgba(124, 58, 237, 0.15) 0%, rgba(124, 58, 237, 0.08) 25%, rgba(124, 58, 237, 0.03) 40%, transparent 60%),
+              linear-gradient(135deg, #0b0f29 0%, #141b4b 50%, #1f2c73 100%);
   color: var(--text-primary);
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   min-height: 100vh;
+  transition: background 0.6s ease;
 }
 
 /* Remove all white/light backgrounds */

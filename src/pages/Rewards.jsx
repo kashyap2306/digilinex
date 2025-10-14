@@ -1,184 +1,209 @@
-import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import React, { useEffect, useMemo, useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import DashboardLayout from '../components/Dashboard/DashboardLayout';
 import { useAuth } from '../contexts/AuthContext';
 import { useApp } from '../contexts/AppContext';
-import { collection, getDocs, query, where, orderBy, addDoc, updateDoc, doc } from 'firebase/firestore';
 import { db } from '../firebase/config';
-import DashboardLayout from '../components/Dashboard/DashboardLayout';
-import '../styles/crypto-theme.css';
+import {
+  collection,
+  query,
+  where,
+  orderBy,
+  onSnapshot,
+  addDoc,
+  updateDoc,
+  doc,
+  serverTimestamp
+} from 'firebase/firestore';
 
-const Rewards = () => {
+// Feature flags / constants
+const WITHDRAW_ACTIVE = false;
+const DAILY_REWARD_AMOUNT = 10; // DLX
+const STAKING_APR = 0.12; // 12% APR
+
+// Helpers
+const formatDate = (ts) => {
+  try {
+    const d = ts?.toDate ? ts.toDate() : new Date(ts);
+    return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+  } catch {
+    return '—';
+  }
+};
+
+const formatDLX = (n) => {
+  if (typeof n !== 'number') return '0.00';
+  return n.toFixed(2);
+};
+
+export default function Rewards() {
   const { currentUser } = useAuth();
   const { addNotification } = useApp();
-  const [rewards, setRewards] = useState({
-    totalEarned: 0,
-    availableBalance: 0,
-    totalWithdrawn: 0,
-    dailyReward: 0,
-    lastClaim: null,
-    canClaim: false
-  });
-  const [rewardHistory, setRewardHistory] = useState([]);
-  const [withdrawalHistory, setWithdrawalHistory] = useState([]);
+
   const [loading, setLoading] = useState(true);
   const [claiming, setClaiming] = useState(false);
-  const [withdrawing, setWithdrawing] = useState(false);
   const [withdrawAmount, setWithdrawAmount] = useState('');
+  const [stakeAmount, setStakeAmount] = useState('');
+  const [stakePeriod, setStakePeriod] = useState(30); // days
+
+  const [rewards, setRewards] = useState([]); // reward docs
+  const [withdrawals, setWithdrawals] = useState([]); // withdrawal docs
+  const [stakes, setStakes] = useState([]); // stake docs
+
+  // Derived values
+  const totalEarned = useMemo(() => rewards.reduce((s, r) => s + (r.amount || 0), 0), [rewards]);
+  const totalWithdrawn = useMemo(() => withdrawals.reduce((s, w) => s + (w.amount || 0), 0), [withdrawals]);
+  const availableBalance = Math.max(0, totalEarned - totalWithdrawn);
+  const latestDaily = useMemo(() => rewards.filter(r => (r.type || '').toLowerCase() === 'daily')[0], [rewards]);
+  const canClaimToday = useMemo(() => {
+    if (!latestDaily?.createdAt) return true;
+    const last = latestDaily.createdAt?.toDate?.() ? latestDaily.createdAt.toDate() : new Date(latestDaily.createdAt);
+    return new Date(last).toDateString() !== new Date().toDateString();
+  }, [latestDaily]);
+
+  const totalStaked = useMemo(() => stakes.filter(s => (s.status || 'active') === 'active').reduce((sum, s) => sum + (s.amount || 0), 0), [stakes]);
+  const potentialEarnings = useMemo(() => {
+    // Simple APR prorated by selected period
+    const periodYearFraction = stakePeriod / 365;
+    return totalStaked * STAKING_APR * periodYearFraction;
+  }, [totalStaked, stakePeriod]);
 
   useEffect(() => {
-    if (currentUser) {
-      fetchRewardsData();
-    }
-  }, [currentUser]);
+    if (!currentUser?.uid) return;
 
-  const fetchRewardsData = async () => {
-    try {
-      setLoading(true);
-      
-      // Fetch user rewards data
-      const rewardsQuery = query(
-        collection(db, 'rewards'),
-        where('userId', '==', currentUser.uid),
-        orderBy('createdAt', 'desc')
-      );
-      
-      const rewardsSnapshot = await getDocs(rewardsQuery);
-      const rewardsData = rewardsSnapshot.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data(),
-        createdAt: doc.data().createdAt?.toDate() || new Date()
-      }));
-      
-      // Fetch withdrawal history
-      const withdrawalsQuery = query(
-        collection(db, 'withdrawals'),
-        where('userId', '==', currentUser.uid),
-        orderBy('createdAt', 'desc')
-      );
-      
-      const withdrawalsSnapshot = await getDocs(withdrawalsQuery);
-      const withdrawalsData = withdrawalsSnapshot.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data(),
-        createdAt: doc.data().createdAt?.toDate() || new Date()
-      }));
-      
-      // Calculate totals
-      const totalEarned = rewardsData.reduce((sum, reward) => sum + (reward.amount || 0), 0);
-      const totalWithdrawn = withdrawalsData.reduce((sum, withdrawal) => sum + (withdrawal.amount || 0), 0);
-      const availableBalance = totalEarned - totalWithdrawn;
-      
-      // Check if can claim daily reward
-      const today = new Date().toDateString();
-      const lastClaim = rewardsData.find(r => r.type === 'daily')?.createdAt;
-      const canClaim = !lastClaim || lastClaim.toDateString() !== today;
-      
-      setRewards({
-        totalEarned,
-        availableBalance,
-        totalWithdrawn,
-        dailyReward: 10, // Base daily reward
-        lastClaim,
-        canClaim
-      });
-      
-      setRewardHistory(rewardsData);
-      setWithdrawalHistory(withdrawalsData);
-    } catch (error) {
-      console.error('Error fetching rewards data:', error);
-      addNotification('Failed to fetch rewards data', 'error');
-    } finally {
-      setLoading(false);
-    }
-  };
+    setLoading(true);
 
-  const handleDailyClaim = async () => {
-    if (!rewards.canClaim || claiming) return;
-    
+    const rewardsQ = query(
+      collection(db, 'rewards'),
+      where('userId', '==', currentUser.uid),
+      orderBy('createdAt', 'desc')
+    );
+    const withdrawalsQ = query(
+      collection(db, 'withdrawals'),
+      where('userId', '==', currentUser.uid),
+      orderBy('createdAt', 'desc')
+    );
+    const stakesQ = query(
+      collection(db, 'stakes'),
+      where('userId', '==', currentUser.uid),
+      orderBy('stakedAt', 'desc')
+    );
+
+    const unsubRewards = onSnapshot(rewardsQ, (snap) => {
+      const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      setRewards(list);
+    });
+    const unsubWithdrawals = onSnapshot(withdrawalsQ, (snap) => {
+      const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      setWithdrawals(list);
+    });
+    const unsubStakes = onSnapshot(stakesQ, (snap) => {
+      const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      setStakes(list);
+    });
+
+    setLoading(false);
+    return () => {
+      unsubRewards();
+      unsubWithdrawals();
+      unsubStakes();
+    };
+  }, [currentUser?.uid]);
+
+  const handleClaimDaily = async () => {
+    if (!canClaimToday || claiming) return;
     try {
       setClaiming(true);
-      
-      // Add daily reward to database
       await addDoc(collection(db, 'rewards'), {
         userId: currentUser.uid,
         type: 'daily',
-        amount: rewards.dailyReward,
-        description: 'Daily login reward',
-        createdAt: new Date()
+        amount: DAILY_REWARD_AMOUNT,
+        status: 'completed',
+        description: 'Daily login bonus',
+        createdAt: serverTimestamp()
       });
-      
-      addNotification(`Claimed ${rewards.dailyReward} coins!`, 'success');
-      await fetchRewardsData(); // Refresh data
-    } catch (error) {
-      console.error('Error claiming daily reward:', error);
+      addNotification(`Claimed ${DAILY_REWARD_AMOUNT} DLX!`, 'success');
+    } catch (e) {
+      console.error(e);
       addNotification('Failed to claim daily reward', 'error');
     } finally {
       setClaiming(false);
     }
   };
 
-  const handleWithdrawal = async () => {
-    const amount = parseFloat(withdrawAmount);
-    if (!amount || amount <= 0 || amount > rewards.availableBalance || withdrawing) return;
-    
+  const handleRequestWithdrawal = async () => {
+    const amt = parseFloat(withdrawAmount);
+    if (WITHDRAW_ACTIVE !== true) return; // gated
+    if (!amt || amt <= 0 || amt > availableBalance) return;
     try {
-      setWithdrawing(true);
-      
-      // Add withdrawal request to database
       await addDoc(collection(db, 'withdrawals'), {
         userId: currentUser.uid,
-        amount: amount,
+        amount: amt,
         status: 'pending',
-        method: 'crypto',
-        createdAt: new Date()
+        method: 'wallet',
+        createdAt: serverTimestamp()
       });
-      
-      addNotification(`Withdrawal request for ${amount} coins submitted!`, 'success');
+      addNotification(`Withdrawal request ${amt.toFixed(2)} DLX submitted`, 'success');
       setWithdrawAmount('');
-      await fetchRewardsData(); // Refresh data
-    } catch (error) {
-      console.error('Error submitting withdrawal:', error);
-      addNotification('Failed to submit withdrawal request', 'error');
-    } finally {
-      setWithdrawing(false);
+    } catch (e) {
+      console.error(e);
+      addNotification('Failed to submit withdrawal', 'error');
     }
   };
 
-  const getRewardIcon = (type) => {
-    const icons = {
-      daily: (
-        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-        </svg>
-      ),
-      referral: (
-        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-        </svg>
-      ),
-      bonus: (
-        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1" />
-        </svg>
-      )
-    };
-    return icons[type] || icons.bonus;
+  const handleStake = async () => {
+    const amt = parseFloat(stakeAmount);
+    if (!amt || amt <= 0) return;
+    try {
+      await addDoc(collection(db, 'stakes'), {
+        userId: currentUser.uid,
+        amount: amt,
+        status: 'active',
+        stakedAt: serverTimestamp(),
+        periodDays: stakePeriod
+      });
+      addNotification(`Staked ${amt.toFixed(2)} DLX for ${stakePeriod} days`, 'success');
+      setStakeAmount('');
+    } catch (e) {
+      console.error(e);
+      addNotification('Failed to stake', 'error');
+    }
   };
 
-  const getStatusBadge = (status) => {
-    const statusClasses = {
-      completed: 'status-badge status-success',
-      pending: 'status-badge status-warning',
-      failed: 'status-badge status-danger',
-      cancelled: 'status-badge status-info'
-    };
-    
-    return (
-      <span className={statusClasses[status] || 'status-badge status-info'}>
-        {status}
-      </span>
-    );
+  const handleUnstake = async (stake) => {
+    try {
+      await updateDoc(doc(db, 'stakes', stake.id), { status: 'unstaking', unstakeAt: serverTimestamp() });
+      addNotification('Unstake initiated', 'info');
+    } catch (e) {
+      console.error(e);
+      addNotification('Failed to unstake', 'error');
+    }
   };
+
+  // History controls
+  const [typeFilter, setTypeFilter] = useState('all'); // all | daily | referral | staking
+  const [statusFilter, setStatusFilter] = useState('all'); // all | completed | pending | failed
+  const [sortBy, setSortBy] = useState('date_desc'); // date_desc | date_asc | amount_desc | amount_asc
+
+  const filteredRewards = useMemo(() => {
+    let list = [...rewards];
+    if (typeFilter !== 'all') list = list.filter(r => (r.type || '').toLowerCase() === typeFilter);
+    if (statusFilter !== 'all') list = list.filter(r => (r.status || '').toLowerCase() === statusFilter);
+    switch (sortBy) {
+      case 'date_asc':
+        list.sort((a, b) => (a.createdAt?.toMillis?.() ? a.createdAt.toMillis() : +new Date(a.createdAt)) - (b.createdAt?.toMillis?.() ? b.createdAt.toMillis() : +new Date(b.createdAt)));
+        break;
+      case 'amount_asc':
+        list.sort((a, b) => (a.amount || 0) - (b.amount || 0));
+        break;
+      case 'amount_desc':
+        list.sort((a, b) => (b.amount || 0) - (a.amount || 0));
+        break;
+      default:
+        list.sort((a, b) => (b.createdAt?.toMillis?.() ? b.createdAt.toMillis() : +new Date(b.createdAt)) - (a.createdAt?.toMillis?.() ? a.createdAt.toMillis() : +new Date(a.createdAt)));
+    }
+    return list;
+  }, [rewards, typeFilter, statusFilter, sortBy]);
 
   if (loading) {
     return (
@@ -193,249 +218,240 @@ const Rewards = () => {
 
   return (
     <DashboardLayout>
-      <div className="space-y-6">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="text-3xl font-bold text-white text-glow">Rewards Center</h1>
-            <p className="text-gray-400 mt-1">Claim daily rewards and manage your earnings</p>
+      <div
+        className="min-h-screen relative text-white"
+        style={{
+          background: 'linear-gradient(135deg, #101a40 0%, #1b2c7a 100%)',
+          backgroundColor: '#0a0d1c'
+        }}
+      >
+        {/* Animated Background Elements */}
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background: 'radial-gradient(800px circle at 50% 20%, rgba(149, 94, 255, 0.18), transparent 60%)'
+          }}
+        />
+        <div className="absolute inset-0 bg-[linear-gradient(rgba(32,48,112,0.06)_1px,transparent_1px),linear-gradient(90deg,rgba(32,48,112,0.06)_1px,transparent_1px)] bg-[size:60px_60px]"></div>
+        {[...Array(16)].map((_, i) => (
+          <motion.div
+            key={i}
+            className="absolute w-1 h-1 bg-cyan-300/30 rounded-full"
+            style={{ left: `${Math.random() * 100}%`, top: `${Math.random() * 100}%` }}
+            animate={{ y: [0, -16, 0], opacity: [0.3, 0.8, 0.3] }}
+            transition={{ duration: 3 + Math.random() * 2, repeat: Infinity, delay: Math.random() * 2 }}
+          />
+        ))}
+
+        <div className="max-w-7xl mx-auto px-4 py-8 relative z-10">
+          {/* Header */}
+          <div className="mb-6 flex items-center justify-between">
+            <div>
+              <h1 className="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-cyan-400 via-blue-400 to-purple-400">Rewards</h1>
+              <p className="text-sm text-gray-400">Premium interactive dashboard for DLX rewards, staking, and history</p>
+            </div>
           </div>
-        </div>
 
-        {/* Rewards Overview */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="crypto-card crypto-card-glow p-6"
-          >
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-gray-400">Available Balance</p>
-                <p className="text-3xl font-bold text-neon">{rewards.availableBalance.toFixed(2)}</p>
-                <p className="text-xs text-gray-500 mt-1">DLX Coins</p>
+          {/* Overview cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-6">
+            {/* Available Balance */}
+            <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="rounded-2xl p-[1px] bg-gradient-to-br from-cyan-500/30 via-blue-500/20 to-purple-600/30">
+              <div className="rounded-2xl bg-black/40 backdrop-blur-xl border border-white/10 p-6 shadow-xl">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <div className="text-xs text-gray-400">Available</div>
+                    <div className="text-3xl font-bold text-cyan-300">{formatDLX(availableBalance)} DLX</div>
+                  </div>
+                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-white">$</div>
+                </div>
               </div>
-              <div className="p-3 rounded-full bg-cyan-500/20">
-                <svg className="w-8 h-8 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1" />
-                </svg>
-              </div>
-            </div>
-          </motion.div>
+            </motion.div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="crypto-card p-6"
-          >
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-gray-400">Total Earned</p>
-                <p className="text-2xl font-bold text-white">{rewards.totalEarned.toFixed(2)}</p>
-                <p className="text-xs text-gray-500 mt-1">DLX Coins</p>
+            {/* Total Earned */}
+            <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="rounded-2xl p-[1px] bg-gradient-to-br from-green-500/30 via-blue-500/20 to-purple-600/30">
+              <div className="rounded-2xl bg-black/40 backdrop-blur-xl border border-white/10 p-6 shadow-xl">
+                <div className="text-xs text-gray-400">Total Earned</div>
+                <div className="text-3xl font-bold text-green-300">{formatDLX(totalEarned)} DLX</div>
               </div>
-              <div className="p-3 rounded-full bg-green-500/20">
-                <svg className="w-6 h-6 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-                </svg>
-              </div>
-            </div>
-          </motion.div>
+            </motion.div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3 }}
-            className="crypto-card p-6"
-          >
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-gray-400">Total Withdrawn</p>
-                <p className="text-2xl font-bold text-white">{rewards.totalWithdrawn.toFixed(2)}</p>
-                <p className="text-xs text-gray-500 mt-1">DLX Coins</p>
+            {/* Total Withdrawn */}
+            <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="rounded-2xl p-[1px] bg-gradient-to-br from-purple-500/30 via-blue-500/20 to-cyan-600/30">
+              <div className="rounded-2xl bg-black/40 backdrop-blur-xl border border-white/10 p-6 shadow-xl">
+                <div className="text-xs text-gray-400">Total Withdrawn</div>
+                <div className="text-3xl font-bold text-purple-300">{formatDLX(totalWithdrawn)} DLX</div>
               </div>
-              <div className="p-3 rounded-full bg-purple-500/20">
-                <svg className="w-6 h-6 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1" />
-                </svg>
-              </div>
-            </div>
-          </motion.div>
-        </div>
+            </motion.div>
+          </div>
 
-        {/* Daily Claim & Withdrawal */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Daily Claim */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.4 }}
-            className="crypto-card p-6"
-          >
-            <h3 className="text-xl font-bold text-white mb-4">Daily Reward</h3>
-            <div className="text-center">
-              <div className="w-20 h-20 mx-auto mb-4 bg-gradient-to-r from-yellow-400 to-orange-500 rounded-full flex items-center justify-center">
-                <svg className="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-                </svg>
+          {/* Daily Reward + Withdraw */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+            {/* Daily Reward */}
+            <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="rounded-2xl p-[1px] bg-gradient-to-br from-yellow-500/30 via-orange-500/20 to-pink-600/30">
+              <div className="rounded-2xl bg-black/40 backdrop-blur-xl border border-white/10 p-6 shadow-xl">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-xl font-semibold">Daily Reward</h3>
+                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-yellow-400 to-orange-500 flex items-center justify-center text-white">★</div>
+                </div>
+                <div className="text-4xl font-extrabold text-yellow-300 mb-1">{DAILY_REWARD_AMOUNT} DLX</div>
+                <div className="text-xs text-gray-400 mb-4">Login bonus</div>
+                <button
+                  onClick={handleClaimDaily}
+                  disabled={!canClaimToday || claiming}
+                  className={`w-full px-4 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-purple-500 text-white font-medium shadow-lg transition-transform ${canClaimToday ? 'hover:scale-[1.03] active:scale-[0.98]' : 'opacity-50 cursor-not-allowed'}`}
+                >
+                  {claiming ? 'Claiming…' : canClaimToday ? 'Claim Now' : 'Already Claimed Today'}
+                </button>
+                <div className="mt-3 text-xs text-gray-400">Available: {formatDLX(availableBalance)} DLX</div>
               </div>
-              <p className="text-2xl font-bold text-white mb-2">{rewards.dailyReward} DLX</p>
-              <p className="text-gray-400 mb-4">Daily login reward</p>
-              <button
-                onClick={handleDailyClaim}
-                disabled={!rewards.canClaim || claiming}
-                className={`btn-neon w-full ${!rewards.canClaim ? 'opacity-50 cursor-not-allowed' : ''}`}
-              >
-                {claiming ? 'Claiming...' : rewards.canClaim ? 'Claim Now' : 'Already Claimed Today'}
-              </button>
-              {rewards.lastClaim && (
-                <p className="text-xs text-gray-500 mt-2">
-                  Last claimed: {rewards.lastClaim.toLocaleDateString()}
-                </p>
-              )}
-            </div>
-          </motion.div>
+            </motion.div>
 
-          {/* Withdrawal */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.5 }}
-            className="crypto-card p-6"
-          >
-            <h3 className="text-xl font-bold text-white mb-4">Withdraw Rewards</h3>
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm text-gray-400 mb-2">Amount (DLX)</label>
+            {/* Withdraw */}
+            <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="rounded-2xl p-[1px] bg-gradient-to-br from-purple-500/30 via-blue-500/20 to-cyan-600/30">
+              <div className="rounded-2xl bg-black/40 backdrop-blur-xl border border-white/10 p-6 shadow-xl">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-xl font-semibold">Withdraw</h3>
+                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-pink-600 flex items-center justify-center text-white">⇩</div>
+                </div>
+                <label className="block text-xs text-gray-400 mb-2">Amount (DLX)</label>
                 <input
                   type="number"
                   value={withdrawAmount}
                   onChange={(e) => setWithdrawAmount(e.target.value)}
-                  placeholder="Enter amount"
-                  max={rewards.availableBalance}
-                  className="crypto-input w-full"
+                  disabled={!WITHDRAW_ACTIVE}
+                  placeholder={WITHDRAW_ACTIVE ? 'Enter amount' : 'Withdrawals coming soon'}
+                  className="w-full px-4 py-3 rounded-xl bg-gray-800/60 border border-gray-700/60 text-white placeholder-gray-400"
                 />
-                <p className="text-xs text-gray-500 mt-1">
-                  Available: {rewards.availableBalance.toFixed(2)} DLX
-                </p>
+                <div className="mt-2 text-xs text-gray-400">Available: {formatDLX(availableBalance)} DLX</div>
+                <button
+                  onClick={handleRequestWithdrawal}
+                  disabled={!WITHDRAW_ACTIVE}
+                  className={`mt-3 w-full px-4 py-3 rounded-xl ${WITHDRAW_ACTIVE ? 'bg-gradient-to-r from-cyan-500 to-purple-500 text-white hover:scale-[1.03]' : 'bg-white/10 text.white cursor-not-allowed'} font-medium shadow-lg transition-transform`}
+                >
+                  {WITHDRAW_ACTIVE ? 'Request Withdrawal' : 'Coming Soon'}
+                </button>
               </div>
-              <button
-                onClick={handleWithdrawal}
-                disabled={!withdrawAmount || parseFloat(withdrawAmount) > rewards.availableBalance || withdrawing}
-                className="btn-warning w-full"
-              >
-                {withdrawing ? 'Processing...' : 'Request Withdrawal'}
-              </button>
-              <p className="text-xs text-gray-500">
-                Minimum withdrawal: 50 DLX • Processing time: 1-3 business days
-              </p>
-            </div>
-          </motion.div>
-        </div>
-
-        {/* Rewards History */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.6 }}
-          className="crypto-table"
-        >
-          <div className="p-6 border-b border-gray-700">
-            <h3 className="text-xl font-bold text-white">Rewards History</h3>
+            </motion.div>
           </div>
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead>
-                <tr>
-                  <th>Type</th>
-                  <th>Amount</th>
-                  <th>Description</th>
-                  <th>Date</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rewardHistory.map((reward, index) => (
-                  <motion.tr
-                    key={reward.id}
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: index * 0.1 }}
-                  >
-                    <td>
-                      <div className="flex items-center space-x-2">
-                        <div className="text-cyan-400">
-                          {getRewardIcon(reward.type)}
+
+          {/* Staking */}
+          <div className="rounded-2xl p-[1px] bg-gradient-to-br from-cyan-500/30 via-blue-500/20 to-purple-600/30 mb-6">
+            <div className="rounded-2xl bg-black/40 backdrop-blur-xl border border-white/10 p-6 shadow-xl">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-xl font-semibold">Staking</h3>
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items.center justify-center text-white">⛓</div>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+                <input
+                  type="number"
+                  value={stakeAmount}
+                  onChange={(e) => setStakeAmount(e.target.value)}
+                  placeholder="Amount to stake"
+                  className="px-4 py-3 rounded-xl bg-gray-800/60 border border-gray-700/60 text-white placeholder-gray-400"
+                />
+                <select
+                  value={stakePeriod}
+                  onChange={(e) => setStakePeriod(Number(e.target.value))}
+                  className="px-4 py-3 rounded-xl bg-gray-800/60 border border-gray-700/60 text-white"
+                >
+                  <option value={30}>30 days</option>
+                  <option value={60}>60 days</option>
+                  <option value={90}>90 days</option>
+                </select>
+                <button
+                  onClick={handleStake}
+                  className="px-4 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-purple-500 text-white font-medium shadow-lg hover:scale-[1.03] transition-transform"
+                >
+                  Stake Now
+                </button>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <div className="text-xs text-gray-400">Staked</div>
+                  <div className="text-2xl font-bold text-cyan-300">{formatDLX(totalStaked)} DLX</div>
+                </div>
+                <div>
+                  <div className="text-xs text-gray-400">Potential Earnings</div>
+                  <div className="text-2xl font-bold text-green-300">{formatDLX(potentialEarnings)} DLX</div>
+                </div>
+                <div>
+                  <div className="text-xs text-gray-400">APR</div>
+                  <div className="text-2xl font-bold text-purple-300">{(STAKING_APR * 100).toFixed(0)}%</div>
+                </div>
+              </div>
+
+              <div className="mt-4">
+                <div className="text-xs text-gray-400 mb-2">Your Stakes</div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <AnimatePresence>
+                    {stakes.map((s) => (
+                      <motion.div key={s.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} className="rounded-xl bg-white/5 border border-white/10 p-4">
+                        <div className="flex items-center justify-between mb-2">
+                          <div className="text-sm text-gray-300">{formatDLX(s.amount)} DLX • {s.periodDays} days</div>
+                          <span className="text-xs px-2 py-1 rounded-full bg-cyan-500/10 text-cyan-300 border border-cyan-500/20">{s.status || 'active'}</span>
                         </div>
-                        <span className="capitalize text-gray-300">{reward.type}</span>
-                      </div>
-                    </td>
-                    <td className="text-green-400 font-medium">+{reward.amount} DLX</td>
-                    <td className="text-gray-300">{reward.description}</td>
-                    <td className="text-gray-400">{reward.createdAt.toLocaleDateString()}</td>
-                  </motion.tr>
-                ))}
-                {rewardHistory.length === 0 && (
-                  <tr>
-                    <td colSpan="4" className="text-center text-gray-500 py-8">
-                      No rewards history found
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
+                        <div className="text-xs text-gray-400">Staked: {formatDate(s.stakedAt)}</div>
+                        {s.status === 'active' && (
+                          <button onClick={() => handleUnstake(s)} className="mt-3 px-3 py-2 rounded-lg bg.white/10 text-white text-xs hover:scale-[1.02] transition">Unstake</button>
+                        )}
+                      </motion.div>
+                    ))}
+                  </AnimatePresence>
+                  {stakes.length === 0 && (
+                    <div className="text-xs text-gray-500">No stakes yet</div>
+                  )}
+                </div>
+              </div>
+            </div>
           </div>
-        </motion.div>
 
-        {/* Withdrawal History */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.7 }}
-          className="crypto-table"
-        >
-          <div className="p-6 border-b border-gray-700">
-            <h3 className="text-xl font-bold text-white">Withdrawal History</h3>
-          </div>
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead>
-                <tr>
-                  <th>Amount</th>
-                  <th>Method</th>
-                  <th>Status</th>
-                  <th>Date</th>
-                </tr>
-              </thead>
-              <tbody>
-                {withdrawalHistory.map((withdrawal, index) => (
-                  <motion.tr
-                    key={withdrawal.id}
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: index * 0.1 }}
-                  >
-                    <td className="text-red-400 font-medium">-{withdrawal.amount} DLX</td>
-                    <td className="text-gray-300 capitalize">{withdrawal.method}</td>
-                    <td>{getStatusBadge(withdrawal.status)}</td>
-                    <td className="text-gray-400">{withdrawal.createdAt.toLocaleDateString()}</td>
-                  </motion.tr>
-                ))}
-                {withdrawalHistory.length === 0 && (
-                  <tr>
-                    <td colSpan="4" className="text-center text-gray-500 py-8">
-                      No withdrawal history found
-                    </td>
-                  </tr>
+          {/* Rewards History */}
+          <div className="rounded-2xl p-[1px] bg-gradient-to-br from-cyan-500/30 via-blue-500/20 to-purple-600/30">
+            <div className="rounded-2xl bg-black/40 backdrop-blur-xl border border-white/10 p-6 shadow-xl">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-xl font-semibold">Rewards History</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 w-full sm:w-auto">
+                  <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className="px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-sm">
+                    <option value="all">All Types</option>
+                    <option value="daily">Daily</option>
+                    <option value="referral">Referral</option>
+                    <option value="staking">Staking</option>
+                  </select>
+                  <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-sm">
+                    <option value="all">All Status</option>
+                    <option value="completed">Completed</option>
+                    <option value="pending">Pending</option>
+                    <option value="failed">Failed</option>
+                  </select>
+                  <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} className="px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-sm">
+                    <option value="date_desc">Newest</option>
+                    <option value="date_asc">Oldest</option>
+                    <option value="amount_desc">Amount ↓</option>
+                    <option value="amount_asc">Amount ↑</option>
+                  </select>
+                </div>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                <AnimatePresence>
+                  {filteredRewards.map((r) => (
+                    <motion.div key={r.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} className="rounded-xl bg-white/5 border border.white/10 p-4 hover:bg-white/10 transition">
+                      <div className="flex items-center justify-between mb-1">
+                        <div className="text-sm text-gray-300 capitalize">{r.type}</div>
+                        <span className={`text-xs px-2 py-1 rounded-full border ${r.status === 'completed' ? 'bg-green-500/10 text-green-300 border-green-500/20' : r.status === 'pending' ? 'bg-yellow-500/10 text-yellow-300 border-yellow-500/20' : 'bg-red-500/10 text-red-300 border-red-500/20'}`}>{r.status || 'completed'}</span>
+                      </div>
+                      <div className="text-lg font-bold text-cyan-300">+{formatDLX(r.amount)} DLX</div>
+                      <div className="text-xs text-gray-400">{formatDate(r.createdAt)}</div>
+                    </motion.div>
+                  ))}
+                </AnimatePresence>
+                {filteredRewards.length === 0 && (
+                  <div className="text-xs text-gray-500">No rewards found</div>
                 )}
-              </tbody>
-            </table>
+              </div>
+            </div>
           </div>
-        </motion.div>
+        </div>
       </div>
     </DashboardLayout>
   );
-};
-
-export default Rewards;
+}

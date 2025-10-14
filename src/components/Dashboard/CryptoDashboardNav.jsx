@@ -36,6 +36,15 @@ const CryptoDashboardNav = ({ isOpen, setIsOpen }) => {
       )
     },
     {
+      name: 'Orders',
+      path: '/orders',
+      icon: (
+        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+        </svg>
+      )
+    },
+    {
       name: 'Rewards',
       path: '/rewards',
       icon: (
@@ -72,15 +81,6 @@ const CryptoDashboardNav = ({ isOpen, setIsOpen }) => {
       )
     },
     {
-      name: 'Orders',
-      path: '/orders',
-      icon: (
-        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
-        </svg>
-      )
-    },
-    {
       name: 'Transactions',
       path: '/transactions',
       icon: (
@@ -100,7 +100,7 @@ const CryptoDashboardNav = ({ isOpen, setIsOpen }) => {
     },
     {
       name: 'Settings',
-      path: '/profile',
+      path: '/settings',
       icon: (
         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
@@ -133,7 +133,7 @@ const CryptoDashboardNav = ({ isOpen, setIsOpen }) => {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40 lg:hidden"
+            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 lg:hidden"
             onClick={() => setIsOpen(false)}
           />
         )}
@@ -146,23 +146,26 @@ const CryptoDashboardNav = ({ isOpen, setIsOpen }) => {
           x: isOpen ? 0 : -280
         }}
         transition={{ duration: 0.3, ease: "easeInOut" }}
-        className={`fixed left-0 top-0 z-50 h-full w-72 crypto-card border-r border-cyan-500/30 shadow-2xl backdrop-blur-xl transition-transform duration-300 ease-in-out ${isOpen ? 'translate-x-0' : '-translate-x-full'} ${isOpen ? 'lg:translate-x-0' : 'lg:-translate-x-full'}`}
+        className={`fixed left-0 top-0 z-50 h-full w-72 bg-gradient-to-b from-gray-900/95 to-gray-800/95 backdrop-blur-xl border-r border-cyan-500/20 shadow-2xl transition-transform duration-300 ease-in-out ${isOpen ? 'translate-x-0' : '-translate-x-full'} ${isOpen ? 'lg:translate-x-0' : 'lg:-translate-x-full'} flex flex-col`}
+        style={{
+          background: 'linear-gradient(135deg, rgba(17, 24, 39, 0.95) 0%, rgba(31, 41, 55, 0.95) 100%)',
+          backdropFilter: 'blur(20px)',
+          borderRight: '1px solid rgba(6, 182, 212, 0.2)',
+          boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(6, 182, 212, 0.1)'
+        }}
       >
-        {/* Sidebar Header */}
-        <div className="flex items-center justify-between h-16 px-6 border-b border-gray-800/50">
+        {/* Sidebar Header - Removed duplicate DL logo */}
+        <div className="flex items-center justify-between h-20 px-6 border-b border-gray-700/50">
           <div className="flex items-center space-x-3">
-            <div className="relative">
-              <div className="w-8 h-8 bg-gradient-to-r from-cyan-500 to-purple-500 rounded-lg flex items-center justify-center shadow-lg">
-                <span className="text-white font-bold text-sm">DL</span>
-              </div>
-              <div className="absolute inset-0 bg-gradient-to-r from-cyan-500 to-purple-500 rounded-lg blur opacity-30"></div>
-            </div>
+            <h1 className="text-xl font-bold bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent">
+              DigiLineX
+            </h1>
           </div>
           
           {/* Close button for mobile */}
           <button
             onClick={() => setIsOpen(false)}
-            className="lg:hidden p-2 rounded-lg bg-gray-800/50 hover:bg-gray-700/50 text-gray-400 hover:text-cyan-400 transition-all duration-200"
+            className="lg:hidden p-2 rounded-xl bg-gray-800/50 hover:bg-gray-700/50 text-gray-400 hover:text-cyan-400 transition-all duration-200 border border-gray-700/30"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -170,87 +173,96 @@ const CryptoDashboardNav = ({ isOpen, setIsOpen }) => {
           </button>
         </div>
 
-        {/* User Info */}
-        <div className="p-6 border-b border-gray-800/50">
-          <div className="flex items-center space-x-3">
+        {/* User Info Section - Enhanced */}
+        <div className="p-6 border-b border-gray-700/50">
+          <div className="flex items-center space-x-4">
             <div className="relative">
-              <div className="w-12 h-12 bg-gradient-to-r from-cyan-500 to-purple-500 rounded-full flex items-center justify-center text-white font-medium shadow-lg">
+              <div className="w-14 h-14 bg-gradient-to-br from-cyan-500 via-purple-500 to-pink-500 rounded-2xl flex items-center justify-center text-white font-bold text-lg shadow-lg ring-2 ring-cyan-500/20">
                 {currentUser?.displayName?.charAt(0) || currentUser?.email?.charAt(0) || 'U'}
               </div>
-              <div className="absolute inset-0 bg-gradient-to-r from-cyan-500 to-purple-500 rounded-full blur opacity-30"></div>
+              <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-green-500 rounded-full border-2 border-gray-800 shadow-lg"></div>
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-white truncate">
+              <p className="text-base font-semibold text-white truncate mb-1">
                 {currentUser?.displayName || 'User'}
               </p>
-              <p className="text-xs text-gray-400 truncate">
+              <p className="text-sm text-gray-400 truncate mb-2">
                 {currentUser?.email}
               </p>
+              <div className="flex items-center space-x-2">
+                <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                <span className="text-xs text-green-400 font-medium">Online</span>
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Navigation Menu */}
-        <nav className="flex-1 px-4 py-6 space-y-2 overflow-y-auto">
-          {menuItems.map((item) => (
+        {/* Navigation Menu - Enhanced */}
+        <nav className="flex-1 min-h-0 px-4 py-6 space-y-1 overflow-y-auto">
+          {menuItems.map((item, index) => (
             <Link
               key={item.path}
               to={item.path}
               onClick={(e) => {
-                // Prevent any default behavior that might close sidebar
                 e.stopPropagation();
                 
-                // Special handling for Wallet - never close sidebar
                 if (item.name === 'Wallet') {
-                  return; // Don't close sidebar for Wallet
+                  return;
                 }
                 
-                // Only close sidebar on mobile/tablet for other menu items, keep open on desktop
                 if (typeof window !== 'undefined' && window.innerWidth < 1024) {
                   setIsOpen(false);
                 }
               }}
-              className={`flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-200 group relative ${
+              className={`flex items-center space-x-4 px-4 py-3.5 rounded-2xl transition-all duration-300 group relative overflow-hidden ${
                 isActive(item.path)
-                  ? 'bg-gradient-to-r from-cyan-500/20 to-purple-500/20 text-cyan-400 shadow-lg'
-                  : 'text-gray-300 hover:text-cyan-400 hover:bg-gray-800/50'
+                  ? 'bg-gradient-to-r from-cyan-500/20 via-purple-500/15 to-pink-500/10 text-cyan-300 shadow-lg border border-cyan-500/30'
+                  : 'text-gray-300 hover:text-cyan-300 hover:bg-gray-800/40 border border-transparent hover:border-gray-700/50'
               }`}
+              style={{
+                transform: isActive(item.path) ? 'translateX(4px)' : 'translateX(0)',
+              }}
             >
               {/* Active indicator */}
               {isActive(item.path) && (
                 <motion.div
                   layoutId="activeTab"
-                  className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-cyan-400 to-purple-400 rounded-r-full"
+                  className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-cyan-400 via-purple-400 to-pink-400 rounded-r-full"
                   initial={false}
                   transition={{ type: "spring", stiffness: 500, damping: 30 }}
                 />
               )}
               
-              <div className={`transition-all duration-200 ${
-                isActive(item.path) ? 'text-cyan-400' : 'text-gray-400 group-hover:text-cyan-400'
+              {/* Background glow for active item */}
+              {isActive(item.path) && (
+                <div className="absolute inset-0 bg-gradient-to-r from-cyan-500/5 via-purple-500/5 to-pink-500/5 rounded-2xl blur-sm"></div>
+              )}
+              
+              <div className={`transition-all duration-300 relative z-10 ${
+                isActive(item.path) ? 'text-cyan-300 scale-110' : 'text-gray-400 group-hover:text-cyan-300 group-hover:scale-105'
               }`}>
                 {item.icon}
               </div>
-              <span className="font-medium">{item.name}</span>
+              <span className="font-medium relative z-10 text-sm">{item.name}</span>
               
-              {/* Glow effect for active item */}
-              {isActive(item.path) && (
-                <div className="absolute inset-0 bg-gradient-to-r from-cyan-500/10 to-purple-500/10 rounded-xl blur-sm"></div>
-              )}
+              {/* Hover effect */}
+              <div className="absolute inset-0 bg-gradient-to-r from-cyan-500/0 to-purple-500/0 group-hover:from-cyan-500/5 group-hover:to-purple-500/5 rounded-2xl transition-all duration-300"></div>
             </Link>
           ))}
         </nav>
 
-        {/* Logout Button */}
-        <div className="p-4 border-t border-gray-800/50">
+        {/* Logout Button - Enhanced */}
+        <div className="p-4 border-t border-gray-700/50">
           <button
             onClick={handleLogout}
-            className="flex items-center space-x-3 w-full px-4 py-3 rounded-xl text-red-400 hover:text-red-300 hover:bg-red-500/10 transition-all duration-200 group"
+            className="flex items-center space-x-4 w-full px-4 py-3.5 rounded-2xl text-red-400 hover:text-red-300 hover:bg-red-500/10 transition-all duration-300 group border border-transparent hover:border-red-500/30"
           >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-            </svg>
-            <span className="font-medium">Logout</span>
+            <div className="transition-all duration-300 group-hover:scale-110">
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+              </svg>
+            </div>
+            <span className="font-medium text-sm">Logout</span>
           </button>
         </div>
       </motion.aside>

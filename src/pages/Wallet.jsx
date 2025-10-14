@@ -1,38 +1,33 @@
 import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { useAuth } from '../contexts/AuthContext';
 import { useApp } from '../contexts/AppContext';
-import { doc, getDoc, collection, query, where, orderBy, getDocs } from 'firebase/firestore';
+import { doc, getDoc, updateDoc, addDoc, collection, query, where, orderBy, getDocs, serverTimestamp } from 'firebase/firestore';
 import { db } from '../firebase/config';
 import DashboardLayout from '../components/Dashboard/DashboardLayout';
-import { getStatCardConfig } from '../utils/statusUtils';
+// Removed old stat helpers in favor of clean redesign
 import {
   WalletIcon,
   CurrencyRupeeIcon,
   BanknotesIcon,
-  ArrowUpIcon,
-  ArrowDownIcon,
-  ClockIcon,
-  EyeIcon,
-  EyeSlashIcon,
-  ArrowPathIcon,
-  ExclamationTriangleIcon
+  ArrowPathIcon
 } from '@heroicons/react/24/outline';
 
 // Import wallet components
-import WalletOverview from '../components/Wallet/WalletOverview';
-import WithdrawForm from '../components/Wallet/WithdrawForm';
 import TransactionHistory from '../components/Wallet/TransactionHistory';
+import DepositModal from '../components/Wallet/DepositModal';
+import WithdrawModal from '../components/Wallet/WithdrawModal';
 
 const Wallet = () => {
   const { user } = useAuth();
   const { addNotification } = useApp();
-  const [activeTab, setActiveTab] = useState('overview');
   const [walletData, setWalletData] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
   const [showBalances, setShowBalances] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [depositOpen, setDepositOpen] = useState(false);
+  const [withdrawOpen, setWithdrawOpen] = useState(false);
 
   // Fetch wallet data from Firebase
   const fetchWalletData = async (showRefreshLoader = false) => {
@@ -61,6 +56,28 @@ const Wallet = () => {
       const userData = userDoc.data();
       const wallet = userData.wallet || {};
 
+      // Fetch DLX rewards, withdrawals, and stakes
+      const rewardsRef = collection(db, 'rewards');
+      const rewardsQuery = query(rewardsRef, where('userId', '==', user.uid));
+      const rewardsSnapshot = await getDocs(rewardsQuery);
+      const rewardsData = rewardsSnapshot.docs.map(doc => doc.data());
+
+      const dlxWithdrawalsRef = collection(db, 'withdrawals');
+      const dlxWithdrawalsQuery = query(dlxWithdrawalsRef, where('userId', '==', user.uid), where('currency', '==', 'DLX'));
+      const dlxWithdrawalsSnapshot = await getDocs(dlxWithdrawalsQuery);
+      const dlxWithdrawalsData = dlxWithdrawalsSnapshot.docs.map(doc => doc.data());
+
+      const stakesRef = collection(db, 'stakes');
+      const stakesQuery = query(stakesRef, where('userId', '==', user.uid));
+      const stakesSnapshot = await getDocs(stakesQuery);
+      const stakesData = stakesSnapshot.docs.map(doc => doc.data());
+
+      const totalDLXEarned = rewardsData.reduce((sum, reward) => sum + (reward.amount || 0), 0);
+      const totalDLXWithdrawn = dlxWithdrawalsData.reduce((sum, withdrawal) => sum + (withdrawal.amount || 0), 0);
+      const totalDLXStaked = stakesData.reduce((sum, stake) => sum + (stake.amount || 0), 0);
+
+      const dlxBalance = totalDLXEarned - totalDLXWithdrawn - totalDLXStaked;
+
       // Fetch recent transactions
       const transactionsRef = collection(db, 'transactions');
       const transactionsQuery = query(
@@ -69,45 +86,48 @@ const Wallet = () => {
         orderBy('createdAt', 'desc')
       );
       const transactionsSnapshot = await getDocs(transactionsQuery);
-      const transactions = transactionsSnapshot.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data()
-      }));
+      const transactions = transactionsSnapshot.docs.map(doc => {
+        const data = doc.data();
+        return {
+          id: doc.id,
+          type: data.category || data.type || 'deposit',
+          amount: data.amount || 0,
+          currency: data.currency || 'INR',
+          status: data.status || 'completed',
+          date: data.createdAt ? new Date(data.createdAt.seconds * 1000) : new Date(),
+          description: data.description || `${data.category || data.type || 'Transaction'}`,
+          referralUserId: data.referralUserId,
+          serviceName: data.serviceName,
+          commissionRate: data.commissionRate,
+          usdtAddress: data.usdtAddress,
+          bankDetails: data.bankDetails
+        };
+      });
 
       // Calculate earnings and commissions
       const totalEarnings = transactions
-        .filter(t => t.type === 'credit' && t.category === 'commission')
-        .reduce((sum, t) => sum + (t.amount || 0), 0);
-
-      const pendingCommissions = transactions
-        .filter(t => t.status === 'pending' && t.category === 'commission')
+        .filter(t => t.type === 'commission')
         .reduce((sum, t) => sum + (t.amount || 0), 0);
 
       const monthlyEarnings = transactions
-        .filter(t => {
-          const transactionDate = new Date(t.createdAt?.seconds * 1000);
-          const currentMonth = new Date().getMonth();
-          const currentYear = new Date().getFullYear();
-          return transactionDate.getMonth() === currentMonth && 
-                 transactionDate.getFullYear() === currentYear &&
-                 t.type === 'credit' && t.category === 'commission';
-        })
+        .filter(t => t.date)
+        .filter(t => t.date.getMonth() === new Date().getMonth() && t.date.getFullYear() === new Date().getFullYear())
+        .filter(t => t.type === 'commission')
         .reduce((sum, t) => sum + (t.amount || 0), 0);
 
       const totalWithdrawals = transactions
-        .filter(t => t.type === 'debit' && t.category === 'withdrawal')
+        .filter(t => t.type === 'withdrawal')
         .reduce((sum, t) => sum + (t.amount || 0), 0);
 
       setWalletData({
         inrBalance: wallet.inrBalance || 0,
         usdtBalance: wallet.usdtBalance || 0,
+        dlxBalance: dlxBalance || 0,
+        purchaseBalance: wallet.purchaseBalance || 0,
+        dlxUsdPrice: 0.05, // Mock price for now, will integrate dynamic price later
         totalEarnings: {
           inr: totalEarnings,
-          usdt: 0 // Calculate USDT earnings if needed
-        },
-        pendingCommissions: {
-          inr: pendingCommissions,
-          usdt: 0
+          usdt: 0 
         },
         totalWithdrawals: {
           inr: totalWithdrawals,
@@ -121,7 +141,9 @@ const Wallet = () => {
         minWithdrawal: { INR: 500, USDT: 10 },
         maxWithdrawal: { INR: 50000, USDT: 1000 },
         lastUpdated: new Date(),
-        transactions: transactions.slice(0, 10) // Latest 10 transactions
+        transactions, // full list for search/filter/pagination
+        purchaseTransactions: transactions.filter(t => t.type === 'purchase_wallet_credit').slice(0, 5),
+        usdtDepositAddress: wallet.usdtDepositAddress || ''
       });
 
     } catch (error) {
@@ -138,36 +160,50 @@ const Wallet = () => {
     fetchWalletData();
   }, [user?.uid]);
 
-  const handleWithdrawRequest = (withdrawalData) => {
-    console.log('Withdrawal request submitted:', withdrawalData);
-    // In real app, this would make an API call to submit withdrawal request
-    // For now, we'll just show a success message (handled in WithdrawForm)
+  const handleWithdrawRequest = async (withdrawalData) => {
+    try {
+      if (!user?.uid) return;
+      await addDoc(collection(db, 'withdrawRequests'), {
+        userId: user.uid,
+        ...withdrawalData,
+        createdAt: serverTimestamp(),
+        status: 'pending'
+      });
+      addNotification('Withdrawal request submitted', 'success');
+    } catch (err) {
+      console.error('Failed to submit withdrawal request', err);
+      addNotification('Failed to submit withdrawal request', 'error');
+    }
+  };
+
+  const handleDepositProceed = async ({ amount, method, currency, txHash, referenceId }) => {
+    try {
+      if (!user?.uid || !amount) return;
+      await addDoc(collection(db, 'transactions'), {
+        userId: user.uid,
+        type: 'deposit',
+        currency: currency || 'USDT',
+        amount: Number(amount),
+        method,
+        txHash: txHash || null,
+        referenceId: referenceId || null,
+        description: 'Wallet deposit',
+        status: 'pending',
+        createdAt: serverTimestamp()
+      });
+      addNotification('Deposit submitted. Awaiting admin approval.', 'success');
+      await fetchWalletData();
+    } catch (err) {
+      console.error('Deposit failed', err);
+      addNotification('Deposit failed. Please try again.', 'error');
+    }
   };
 
   const refreshWalletData = async () => {
     await fetchWalletData(true);
   };
 
-  const tabs = [
-    {
-      id: 'overview',
-      name: 'Balance Overview',
-      icon: WalletIcon,
-      description: 'View your wallet balances and earnings'
-    },
-    {
-      id: 'transactions',
-      name: 'Transactions',
-      icon: ClockIcon,
-      description: 'Track your transaction history'
-    },
-    {
-      id: 'withdraw',
-      name: 'Withdraw',
-      icon: ArrowUpIcon,
-      description: 'Request withdrawals from your wallet'
-    }
-  ];
+  // Tab system removed
 
   if (isLoading && !walletData) {
     return (
@@ -202,23 +238,15 @@ const Wallet = () => {
 
             <div className="flex items-center space-x-3">
               <button
-                onClick={() => setShowBalances(!showBalances)}
-                className="flex items-center space-x-2 bg-gray-800 hover:bg-gray-700 text-white px-4 py-2 rounded-lg transition-colors"
+                onClick={() => setWithdrawOpen(true)}
+                className="px-4 py-2 rounded-xl bg-gradient-to-r from-pink-500 to-violet-600 text-white shadow-lg shadow-pink-500/30 hover:scale-[1.02] transition-transform"
               >
-                {showBalances ? (
-                  <EyeSlashIcon className="w-5 h-5" />
-                ) : (
-                  <EyeIcon className="w-5 h-5" />
-                )}
-                <span className="hidden md:inline">
-                  {showBalances ? 'Hide' : 'Show'} Balances
-                </span>
+                Request Withdraw
               </button>
-
               <button
                 onClick={refreshWalletData}
                 disabled={isLoading}
-                className="flex items-center space-x-2 bg-cyan-600 hover:bg-cyan-500 disabled:bg-gray-600 text-white px-4 py-2 rounded-lg transition-colors"
+                className="flex items-center space-x-2 bg-gray-800 hover:bg-gray-700 disabled:bg-gray-700 text-white px-4 py-2 rounded-xl"
               >
                 <ArrowPathIcon className={`w-5 h-5 ${isLoading ? 'animate-spin' : ''}`} />
                 <span className="hidden md:inline">Refresh</span>
@@ -226,145 +254,118 @@ const Wallet = () => {
             </div>
           </div>
 
-          {/* Quick Stats */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-            <div className="crypto-card p-4">
-              <div className="flex items-center space-x-2 mb-2">
-                <CurrencyRupeeIcon className={`w-5 h-5 ${getStatCardConfig('completed').textColor}`} />
-                <span className="text-gray-400 text-sm">INR Balance</span>
+          {/* Purchase Wallet */}
+          <div className="crypto-card p-6 hover:scale-[1.01] transition-transform rounded-2xl">
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center space-x-2">
+                <BanknotesIcon className="w-6 h-6 text-green-400" />
+                <span className="text-white font-semibold">Purchase Wallet</span>
               </div>
-              <p className="text-xl font-bold text-white">
-                {showBalances ? `₹${walletData?.inrBalance.toLocaleString('en-IN')}` : '••••••'}
-              </p>
             </div>
-
-            <div className="crypto-card p-4">
-              <div className="flex items-center space-x-2 mb-2">
-                <BanknotesIcon className={`w-5 h-5 ${getStatCardConfig('total').textColor}`} />
-                <span className="text-gray-400 text-sm">USDT Balance</span>
-              </div>
-              <p className="text-xl font-bold text-white">
-                {showBalances ? `${walletData?.usdtBalance.toFixed(2)} USDT` : '••••••'}
-              </p>
+            <p className="text-3xl font-bold text-white">{showBalances ? `${(walletData?.purchaseBalance || 0).toFixed(2)} USDT` : '••••••'}</p>
+            <div className="mt-4 grid grid-cols-2 gap-3">
+              <button
+                onClick={() => setDepositOpen(true)}
+                className="px-4 py-2 rounded-xl bg-gradient-to-r from-green-600 to-emerald-600 text-white shadow-lg hover:scale-[1.02] transition-transform"
+              >
+                Add Funds
+              </button>
+              <button
+                onClick={() => (window.location.href = '/services')}
+                className="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-green-600 text-white shadow-lg hover:scale-[1.02] transition-transform"
+              >
+                Spend on Services
+              </button>
             </div>
-
-            <div className="crypto-card p-4">
-              <div className="flex items-center space-x-2 mb-2">
-                <ArrowDownIcon className={`w-5 h-5 ${getStatCardConfig('completed').textColor}`} />
-                <span className="text-gray-400 text-sm">This Month</span>
+            <div className="mt-4">
+              <p className="text-xs text-gray-400 mb-2">Recent Credits</p>
+              <div className="space-y-2">
+                {(walletData?.purchaseTransactions || []).length > 0 ? (
+                  walletData.purchaseTransactions.map((tx) => (
+                    <div key={tx.id} className="flex items-center justify-between text-sm">
+                      <span className="text-gray-300">{tx.date?.toLocaleString?.() || ''}</span>
+                      <span className="text-green-300 font-medium">+{(tx.amount || 0).toFixed(2)} USDT</span>
+                    </div>
+                  ))
+                ) : (
+                  <p className="text-xs text-gray-500">No recent credits</p>
+                )}
               </div>
-              <p className={`text-xl font-bold ${getStatCardConfig('completed').textColor}`}>
-                {showBalances ? `₹${walletData?.monthlyEarnings.inr.toLocaleString('en-IN')}` : '••••••'}
-              </p>
-            </div>
-
-            <div className="crypto-card p-4">
-              <div className="flex items-center space-x-2 mb-2">
-                <ClockIcon className={`w-5 h-5 ${getStatCardConfig('pending').textColor}`} />
-                <span className="text-gray-400 text-sm">Pending</span>
-              </div>
-              <p className={`text-xl font-bold ${getStatCardConfig('pending').textColor}`}>
-                {showBalances ? `₹${walletData?.pendingCommissions.inr.toLocaleString('en-IN')}` : '••••••'}
-              </p>
             </div>
           </div>
 
-          {/* Tab Navigation */}
-          <div className="crypto-card p-1">
-            <div className="flex space-x-1 overflow-x-auto">
-              {tabs.map((tab) => {
-                const Icon = tab.icon;
-                return (
+          {/* Total Assets Summary */}
+          <div className="crypto-card p-6 mb-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-gray-400">Total Assets</p>
+                <h3 className="text-2xl font-bold text-white">
+                  ₹{((walletData?.inrBalance || 0) + (walletData?.usdtBalance || 0) * (walletData?.conversionRate || 83.25)).toLocaleString('en-IN')}
+                </h3>
+                <p className="text-sm text-gray-400">Includes INR and USDT (converted)</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Balance Overview */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+            <div className="crypto-card p-6 hover:scale-[1.01] transition-transform rounded-2xl">
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center space-x-2">
+                  <CurrencyRupeeIcon className="w-6 h-6 text-cyan-400" />
+                  <span className="text-white font-semibold">INR Wallet</span>
+                </div>
+              </div>
+              <p className="text-3xl font-bold text-white">{showBalances ? `₹${(walletData?.inrBalance || 0).toLocaleString('en-IN')}` : '••••••'}</p>
+            </div>
+
+            <div className="crypto-card p-6 hover:scale-[1.01] transition-transform rounded-2xl">
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center space-x-2">
+                  <BanknotesIcon className="w-6 h-6 text-green-400" />
+                  <span className="text-white font-semibold">USDT Wallet</span>
+                </div>
+              </div>
+              <p className="text-3xl font-bold text-white">{showBalances ? `${(walletData?.usdtBalance || 0).toFixed(2)} USDT` : '••••••'}</p>
+              <div className="mt-4 flex items-center justify-between">
+                <button
+                  onClick={() => setDepositOpen(true)}
+                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-lg shadow-cyan-500/30 hover:scale-[1.02] transition-transform"
+                >
+                  Deposit
+                </button>
+                {walletData?.usdtDepositAddress && (
                   <button
-                    key={tab.id}
-                    onClick={() => setActiveTab(tab.id)}
-                    className={`flex items-center space-x-2 px-4 py-3 rounded-lg font-medium transition-all duration-300 whitespace-nowrap ${
-                      activeTab === tab.id
-                        ? 'bg-gradient-to-r from-cyan-600 to-blue-600 text-white shadow-lg'
-                        : 'text-gray-400 hover:text-white hover:bg-gray-800'
-                    }`}
+                    onClick={() => navigator.clipboard.writeText(walletData.usdtDepositAddress)}
+                    className="text-xs text-gray-300 hover:text-white"
                   >
-                    <Icon className="w-5 h-5" />
-                    <span>{tab.name}</span>
+                    Copy Address
                   </button>
-                );
-              })}
+                )}
+              </div>
             </div>
+          </div>
+
+          {/* Transaction History */}
+          <div className="crypto-card p-6">
+            <TransactionHistory transactions={walletData?.transactions || []} />
           </div>
           </div>
         </div>
 
-        {/* Tab Content */}
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={activeTab}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.3 }}
-          >
-            {activeTab === 'overview' && (
-              <WalletOverview 
-                walletData={walletData} 
-                showBalances={showBalances}
-                onRefresh={refreshWalletData}
-                isLoading={isLoading}
-              />
-            )}
+        {/* Withdraw Modal */}
+        <WithdrawModal
+          open={withdrawOpen}
+          onClose={() => setWithdrawOpen(false)}
+          onSubmit={handleWithdrawRequest}
+        />
 
-            {activeTab === 'transactions' && (
-              <TransactionHistory />
-            )}
-
-            {activeTab === 'withdraw' && (
-              <WithdrawForm 
-                walletData={walletData}
-                onWithdrawRequest={handleWithdrawRequest}
-              />
-            )}
-          </motion.div>
-        </AnimatePresence>
-
-        {/* Footer Info */}
-        <div className="mt-8 crypto-card p-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div>
-              <h4 className="text-white font-semibold mb-2">Commission Rates</h4>
-              <div className="space-y-1 text-sm text-gray-400">
-                <p>Web Development: 25%</p>
-                <p>Digital Marketing: 20%</p>
-                <p>SEO Services: 30%</p>
-                <p>E-commerce: 22%</p>
-              </div>
-            </div>
-
-            <div>
-              <h4 className="text-white font-semibold mb-2">Withdrawal Limits</h4>
-              <div className="space-y-1 text-sm text-gray-400">
-                <p>INR: ₹500 - ₹50,000</p>
-                <p>USDT: 10 - 1,000 USDT</p>
-                <p>Processing: 1-3 business days</p>
-              </div>
-            </div>
-
-            <div>
-              <h4 className="text-white font-semibold mb-2">Support</h4>
-              <div className="space-y-1 text-sm text-gray-400">
-                <p>Email: wallet@digilinex.com</p>
-                <p>Phone: +91 9876543210</p>
-                <p>Hours: 9 AM - 6 PM IST</p>
-              </div>
-            </div>
-          </div>
-
-          {walletData?.lastUpdated && (
-            <div className="mt-4 pt-4 border-t border-gray-700">
-              <p className="text-xs text-gray-500 text-center">
-                Last updated: {walletData.lastUpdated.toLocaleString('en-IN')}
-              </p>
-            </div>
-          )}
-        </div>
+        {/* Deposit Modal */}
+        <DepositModal
+          open={depositOpen}
+          onClose={() => setDepositOpen(false)}
+          onProceed={handleDepositProceed}
+        />
       </div>
     </DashboardLayout>
   );

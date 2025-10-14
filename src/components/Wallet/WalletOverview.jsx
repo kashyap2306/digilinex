@@ -1,249 +1,149 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { motion } from 'framer-motion';
 import {
   WalletIcon,
-  EyeIcon,
-  EyeSlashIcon,
   ArrowTrendingUpIcon,
   ArrowTrendingDownIcon,
-  CurrencyRupeeIcon,
-  BanknotesIcon
+  BanknotesIcon,
+  ClipboardDocumentIcon
 } from '@heroicons/react/24/outline';
 
-const WalletOverview = ({ walletData, onRefresh }) => {
-  const [showBalances, setShowBalances] = useState(true);
-  const [conversionRate, setConversionRate] = useState(83.25); // INR to USD rate
+const WalletOverview = ({
+  walletData,
+  showBalances = true,
+  onRefresh,
+  onWithdrawClick,
+  onBuyDLXClick,
+  onStakeDLXClick,
+  usdtDepositAddress
+}) => {
+  const formatINR = (n) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(n || 0);
+  const formatUSDT = (n) => `${(n || 0).toFixed(2)} USDT`;
+  const formatDLX = (n) => `${(n || 0).toFixed(2)} DLX`;
 
-  // Mock wallet data if not provided
-  const defaultWalletData = {
-    inrBalance: 15420.50,
-    usdtBalance: 185.75,
-    totalEarnings: 28650.25,
-    pendingCommissions: 2340.80,
-    totalWithdrawals: 12000.00,
-    lastUpdated: new Date()
+  const totalAssetsUsd = (walletData?.usdtBalance || 0) + (walletData?.dlxBalance || 0) * (walletData?.dlxUsdPrice || 0);
+
+  const copyAddress = async () => {
+    if (!usdtDepositAddress) return;
+    try {
+      await navigator.clipboard.writeText(usdtDepositAddress);
+    } catch {}
   };
-
-  const wallet = walletData || defaultWalletData;
-
-  const formatCurrency = (amount, currency = 'INR') => {
-    if (!showBalances) return '****';
-    
-    if (currency === 'INR') {
-      return new Intl.NumberFormat('en-IN', {
-        style: 'currency',
-        currency: 'INR',
-        minimumFractionDigits: 2
-      }).format(amount);
-    } else {
-      return `${amount.toFixed(2)} USDT`;
-    }
-  };
-
-  const calculateUSDTtoINR = (usdtAmount) => {
-    return usdtAmount * conversionRate;
-  };
-
-  const totalBalanceINR = wallet.inrBalance + calculateUSDTtoINR(wallet.usdtBalance);
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center space-x-3">
-          <div className="w-10 h-10 bg-gradient-to-r from-cyan-500 to-purple-500 rounded-lg flex items-center justify-center">
-            <WalletIcon className="w-6 h-6 text-white" />
+      {/* Total Assets */}
+      <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="rounded-2xl p-[1px] bg-gradient-to-br from-cyan-500/40 via-blue-500/20 to-purple-600/40 shadow-[0_0_30px_rgba(88,111,255,0.18)]">
+        <div className="rounded-2xl bg-black/40 backdrop-blur-xl border border-white/10 p-6">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 ring-2 ring-cyan-400/30 flex items-center justify-center text-white">
+                <WalletIcon className="w-6 h-6" />
+              </div>
+              <div>
+                <div className="text-xs text-gray-400">Total Assets (USD)</div>
+                <div className="text-3xl font-bold text-cyan-300">{showBalances ? totalAssetsUsd.toFixed(2) : '••••••'}</div>
+              </div>
+            </div>
+            <button onClick={onRefresh} className="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-medium shadow-lg hover:scale-[1.03] transition-transform">Refresh</button>
           </div>
-          <div>
-            <h2 className="text-xl font-bold text-white">Wallet Overview</h2>
-            <p className="text-gray-400 text-sm">Manage your earnings and balances</p>
-          </div>
-        </div>
-        
-        <div className="flex items-center space-x-2">
-          <button
-            onClick={() => setShowBalances(!showBalances)}
-            className="p-2 bg-gray-800 hover:bg-gray-700 rounded-lg transition-colors"
-            title={showBalances ? 'Hide Balances' : 'Show Balances'}
-          >
-            {showBalances ? (
-              <EyeSlashIcon className="w-5 h-5 text-gray-400" />
-            ) : (
-              <EyeIcon className="w-5 h-5 text-gray-400" />
-            )}
-          </button>
-          <button
-            onClick={onRefresh}
-            className="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white rounded-lg text-sm font-medium transition-colors"
-          >
-            Refresh
-          </button>
-        </div>
-      </div>
-
-      {/* Total Balance Card */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="crypto-card p-6 bg-gradient-to-r from-cyan-900/20 to-purple-900/20 border-cyan-500/30"
-      >
-        <div className="text-center">
-          <p className="text-gray-400 text-sm mb-2">Total Balance (INR Equivalent)</p>
-          <h3 className="text-3xl font-bold text-white mb-2">
-            {formatCurrency(totalBalanceINR, 'INR')}
-          </h3>
-          <p className="text-cyan-400 text-sm">
-            Last updated: {wallet.lastUpdated.toLocaleString()}
-          </p>
+          <div className="mt-3 text-xs text-gray-400">DLX valuation uses dynamic price when available.</div>
         </div>
       </motion.div>
 
-      {/* Balance Cards */}
+      {/* Wallet Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* INR Balance */}
-        <motion.div
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.1 }}
-          className="crypto-card p-6"
-        >
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center space-x-3">
-              <div className="w-12 h-12 bg-gradient-to-r from-green-500 to-emerald-500 rounded-lg flex items-center justify-center">
-                <CurrencyRupeeIcon className="w-6 h-6 text-white" />
-              </div>
-              <div>
-                <h4 className="text-lg font-semibold text-white">INR Balance</h4>
-                <p className="text-gray-400 text-sm">Indian Rupees</p>
+        {/* USDT Wallet */}
+        <motion.div initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} className="rounded-2xl p-[1px] bg-gradient-to-br from-indigo-500/40 via-purple-500/30 to-pink-600/40 shadow-[0_10px_40px_rgba(124,77,255,0.2)]">
+          <div className="rounded-2xl bg-black/40 backdrop-blur-xl border border-white/10 p-6">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-3">
+                <div className="relative w-12 h-12 rounded-xl bg-gradient-to-br from-purple-500 to-pink-600 ring-2 ring-purple-400/30 flex items-center justify-center">
+                  <div className="absolute inset-0 rounded-xl blur-md bg-purple-400/30" />
+                  <BanknotesIcon className="w-6 h-6 text-white relative" />
+                </div>
+                <div>
+                  <h4 className="text-white text-lg font-semibold">USDT Wallet</h4>
+                  <p className="text-xs text-gray-400">Tether (USD)</p>
+                </div>
               </div>
             </div>
-          </div>
-          
-          <div className="space-y-2">
-            <p className="text-2xl font-bold text-white">
-              {formatCurrency(wallet.inrBalance, 'INR')}
-            </p>
-            <div className="flex items-center space-x-2">
-              <ArrowTrendingUpIcon className="w-4 h-4 text-green-400" />
-              <span className="text-green-400 text-sm">Available for withdrawal</span>
+            <div className="flex items-end justify-between">
+              <div>
+                <div className="text-xs text-gray-400">Current Balance</div>
+                <div className="text-3xl font-bold text-purple-300">{showBalances ? formatUSDT(walletData?.usdtBalance || 0) : '••••••'}</div>
+              </div>
+              {usdtDepositAddress && (
+                <button onClick={copyAddress} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-gray-200 hover:bg-white/10">
+                  <ClipboardDocumentIcon className="w-4 h-4" />
+                  <span className="text-xs">Copy deposit address</span>
+                </button>
+              )}
+            </div>
+            <div className="mt-5 grid grid-cols-3 gap-3">
+              <button className="px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-medium shadow-lg hover:scale-[1.03] transition-transform">Deposit</button>
+              <button onClick={onWithdrawClick} className="px-4 py-2 rounded-xl bg-gradient-to-r from-pink-500 to-rose-600 text-white font-medium shadow-lg hover:scale-[1.03] transition-transform">Withdraw</button>
+              <button className="px-4 py-2 rounded-xl bg-gradient-to-r from-slate-500 to-gray-700 text-white font-medium shadow-lg hover:scale-[1.03] transition-transform">Transfer</button>
             </div>
           </div>
         </motion.div>
 
-        {/* USDT Balance */}
-        <motion.div
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.2 }}
-          className="crypto-card p-6"
-        >
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center space-x-3">
-              <div className="w-12 h-12 bg-gradient-to-r from-yellow-500 to-orange-500 rounded-lg flex items-center justify-center">
-                <BanknotesIcon className="w-6 h-6 text-white" />
+        {/* DLX Token Wallet */}
+        <motion.div initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} className="rounded-2xl p-[1px] bg-gradient-to-br from-cyan-500/40 via-blue-500/30 to-teal-600/40 shadow-[0_10px_40px_rgba(88,111,255,0.2)]">
+          <div className="rounded-2xl bg-black/40 backdrop-blur-xl border border-white/10 p-6">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="relative w-12 h-12 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 ring-2 ring-cyan-400/30 flex items-center justify-center">
+                <div className="absolute inset-0 rounded-xl blur-md bg-cyan-400/30" />
+                <span className="text-white font-bold">DLX</span>
               </div>
               <div>
-                <h4 className="text-lg font-semibold text-white">USDT Balance</h4>
-                <p className="text-gray-400 text-sm">Tether USD</p>
+                <h4 className="text-white text-lg font-semibold">DLX Token Wallet</h4>
+                <p className="text-xs text-gray-400">Rewards & Staking</p>
               </div>
             </div>
-          </div>
-          
-          <div className="space-y-2">
-            <p className="text-2xl font-bold text-white">
-              {formatCurrency(wallet.usdtBalance, 'USDT')}
-            </p>
-            <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-2">
-                <ArrowTrendingUpIcon className="w-4 h-4 text-green-400" />
-                <span className="text-green-400 text-sm">Available for withdrawal</span>
+            <div className="flex items-end justify-between">
+              <div>
+                <div className="text-xs text-gray-400">Current Balance</div>
+                <div className="text-3xl font-bold text-cyan-300">{showBalances ? formatDLX(walletData?.dlxBalance || 0) : '••••••'}</div>
               </div>
-              <span className="text-gray-400 text-xs">
-                ≈ {formatCurrency(calculateUSDTtoINR(wallet.usdtBalance), 'INR')}
-              </span>
+              <div className="text-right">
+                <div className="text-xs text-gray-400">USD Price</div>
+                <div className="text-sm font-semibold text-gray-200">{walletData?.dlxUsdPrice ? `$${walletData.dlxUsdPrice.toFixed(4)}` : '—'}</div>
+              </div>
+            </div>
+            <div className="mt-5 grid grid-cols-2 gap-3">
+              <button onClick={onBuyDLXClick} className="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-medium shadow-lg hover:scale-[1.03] transition-transform">Buy DLX</button>
+              <button onClick={onStakeDLXClick} className="px-4 py-2 rounded-xl bg-gradient-to-r from-teal-500 to-emerald-600 text-white font-medium shadow-lg hover:scale-[1.03] transition-transform">Stake DLX</button>
             </div>
           </div>
         </motion.div>
       </div>
 
-      {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
-          className="crypto-card p-4"
-        >
-          <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-lg flex items-center justify-center">
-              <ArrowTrendingUpIcon className="w-5 h-5 text-white" />
+      {/* Stats */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="rounded-xl bg-white/5 border border-white/10 p-4">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-blue-500 to-cyan-500 text-white flex items-center justify-center">
+              <ArrowTrendingUpIcon className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-gray-400 text-sm">Total Earnings</p>
-              <p className="text-white font-semibold">
-                {formatCurrency(wallet.totalEarnings, 'INR')}
-              </p>
+              <div className="text-xs text-gray-400">Earnings (INR)</div>
+              <div className="text-white font-semibold">{showBalances ? formatINR(walletData?.totalEarnings?.inr || 0) : '••••••'}</div>
             </div>
-          </div>
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4 }}
-          className="crypto-card p-4"
-        >
-          <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 bg-gradient-to-r from-yellow-500 to-orange-500 rounded-lg flex items-center justify-center">
-              <WalletIcon className="w-5 h-5 text-white" />
-            </div>
-            <div>
-              <p className="text-gray-400 text-sm">Pending Commissions</p>
-              <p className="text-white font-semibold">
-                {formatCurrency(wallet.pendingCommissions, 'INR')}
-              </p>
-            </div>
-          </div>
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.5 }}
-          className="crypto-card p-4"
-        >
-          <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 bg-gradient-to-r from-purple-500 to-pink-500 rounded-lg flex items-center justify-center">
-              <ArrowTrendingDownIcon className="w-5 h-5 text-white" />
-            </div>
-            <div>
-              <p className="text-gray-400 text-sm">Total Withdrawals</p>
-              <p className="text-white font-semibold">
-                {formatCurrency(wallet.totalWithdrawals, 'INR')}
-              </p>
-            </div>
-          </div>
-        </motion.div>
-      </div>
-
-      {/* Conversion Rate Info */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.6 }}
-        className="crypto-card p-4 bg-gray-800/50"
-      >
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-2">
-            <div className="w-6 h-6 bg-gradient-to-r from-cyan-500 to-purple-500 rounded-full"></div>
-            <span className="text-gray-400 text-sm">Current Exchange Rate</span>
-          </div>
-          <div className="text-right">
-            <p className="text-white font-medium">1 USDT = ₹{conversionRate}</p>
-            <p className="text-gray-400 text-xs">Updated every 5 minutes</p>
           </div>
         </div>
-      </motion.div>
+        <div className="rounded-xl bg-white/5 border border-white/10 p-4">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-purple-500 to-pink-500 text-white flex items-center justify-center">
+              <ArrowTrendingDownIcon className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="text-xs text-gray-400">Total Withdrawals (INR)</div>
+              <div className="text-white font-semibold">{showBalances ? formatINR(walletData?.totalWithdrawals?.inr || 0) : '••••••'}</div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 };

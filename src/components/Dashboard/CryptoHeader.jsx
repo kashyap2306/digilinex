@@ -45,7 +45,7 @@ const CryptoHeader = ({ isSidebarOpen, setIsSidebarOpen }) => {
 
   return (
     <motion.header 
-      className="fixed top-0 left-0 right-0 z-50 bg-gray-900/80 backdrop-blur-md border-b border-cyan-500/20 shadow-lg"
+      className="fixed top-0 left-0 right-0 z-50 bg-gradient-to-r from-gray-900/80 via-gray-800/80 to-gray-900/80 backdrop-blur-md border-b border-cyan-500/20 shadow-lg"
       initial={{ opacity: 0, y: -20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3 }}
@@ -171,7 +171,7 @@ const CryptoHeader = ({ isSidebarOpen, setIsSidebarOpen }) => {
                     </Link>
 
                     <Link
-                      to="/profile"
+                      to="/settings"
                       className="flex items-center px-4 py-2 text-sm text-gray-300 hover:text-cyan-400 hover:bg-gray-700/50 transition-all duration-200"
                       onClick={() => setIsUserMenuOpen(false)}
                     >

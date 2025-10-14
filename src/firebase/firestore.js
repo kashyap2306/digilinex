@@ -13,7 +13,8 @@ import {
   limit,
   serverTimestamp,
   increment,
-  writeBatch
+  writeBatch,
+  onSnapshot
 } from 'firebase/firestore';
 import { db } from './config';
 
@@ -862,6 +863,36 @@ export const getOrdersByStatus = async (userId, status) => {
     return { success: true, data: orders };
   } catch (error) {
     console.error('Error getting orders by status:', error);
+    return { success: false, error: error.message };
+  }
+};
+
+// Order Messaging (Realtime Chat)
+export const listenOrderMessages = (orderId, callback) => {
+  try {
+    const messagesRef = collection(db, COLLECTIONS.ORDERS, orderId, 'messages');
+    const q = query(messagesRef, orderBy('createdAt', 'asc'));
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+      const messages = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+      callback(messages);
+    });
+    return { success: true, unsubscribe };
+  } catch (error) {
+    console.error('Error listening to order messages:', error);
+    return { success: false, error: error.message };
+  }
+};
+
+export const sendOrderMessage = async (orderId, message) => {
+  try {
+    const messagesRef = collection(db, COLLECTIONS.ORDERS, orderId, 'messages');
+    const docRef = await addDoc(messagesRef, {
+      ...message,
+      createdAt: serverTimestamp()
+    });
+    return { success: true, id: docRef.id };
+  } catch (error) {
+    console.error('Error sending order message:', error);
     return { success: false, error: error.message };
   }
 };

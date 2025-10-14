@@ -157,6 +157,14 @@ export const getButtonVariant = (variant = 'primary') => {
   return variants[variant] || variants.primary;
 };
 
+export const getTicketStatusOptions = () => {
+  const ticketStatuses = getStatusConfig(null, 'ticket'); // Pass null for status to get all ticket configs
+  return Object.keys(ticketStatuses).map(key => ({
+    value: key,
+    label: key.charAt(0).toUpperCase() + key.slice(1).replace(/_/g, ' ')
+  }));
+};
+
 // Utility for consistent stat card colors
 export const getStatCardConfig = (type) => {
   const configs = {

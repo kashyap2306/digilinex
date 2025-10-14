@@ -1,0 +1,16 @@
+{
+  "name": "digilinex-functions",
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "lint": "echo 'no lint'",
+    "build": "echo 'no build'",
+    "start": "firebase emulators:start --only functions"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.5.0",
+    "firebase-functions": "^4.5.0"
+  }
+}

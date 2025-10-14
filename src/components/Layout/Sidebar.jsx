@@ -103,7 +103,7 @@ const Sidebar = () => {
 
   return (
     <div className="w-64 bg-white shadow-lg h-full border-r border-gray-200">
-      <div className="p-4">
+      <div className="p-4 max-h-screen overflow-y-auto" style={{ WebkitOverflowScrolling: 'touch' }}>
         <div className="flex items-center space-x-3 mb-6">
           <div className="w-10 h-10 bg-gradient-to-r from-blue-600 to-purple-600 rounded-lg flex items-center justify-center">
             <span className="text-white font-bold">

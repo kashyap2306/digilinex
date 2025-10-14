@@ -1,6 +1,8 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { 
+import { useNavigate } from 'react-router-dom';
+// Added this comment to force re-compilation
+import {
   CurrencyDollarIcon,
   GlobeAltIcon,
   ChatBubbleLeftRightIcon,
@@ -14,14 +16,39 @@ import {
   MagnifyingGlassIcon
 } from '@heroicons/react/24/outline';
 import ServiceOrderForm from './ServiceOrderForm';
-import AffiliateProgramPopup from '../Popups/AffiliateProgramPopup';
+
+import { useAuth } from '../../contexts/AuthContext';
+import { checkAffiliateStatus } from '../../firebase/firestore';
 
 const ServicesSection = ({ user, isAffiliateApproved = false, isSidebarOpen }) => {
+  const { currentUser } = useAuth();
+  const navigate = useNavigate();
   const [copiedLink, setCopiedLink] = useState(null);
   const [orderFormOpen, setOrderFormOpen] = useState(false);
   const [selectedService, setSelectedService] = useState(null);
   const [affiliatePopupOpen, setAffiliatePopupOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
+  const [affiliateStatus, setAffiliateStatus] = useState('inactive');
+  const [referralCode, setReferralCode] = useState(null);
+
+  // Resolve effective affiliate approval from Firestore
+  useEffect(() => {
+    const fetchStatus = async () => {
+      try {
+        if (!currentUser?.uid) return;
+        const res = await checkAffiliateStatus(currentUser.uid);
+        if (res.success && res.data) {
+          setAffiliateStatus(res.data.affiliateStatus || 'inactive');
+          setReferralCode(res.data.referralCode || null);
+        }
+      } catch (e) {
+        console.error('Failed to check affiliate status:', e);
+      }
+    };
+    fetchStatus();
+  }, [currentUser?.uid]);
+
+  const effectiveIsAffiliateApproved = (affiliateStatus === 'approved') || isAffiliateApproved;
 
   const services = [
     {
@@ -120,8 +147,8 @@ const ServicesSection = ({ user, isAffiliateApproved = false, isSidebarOpen }) =
   }, [searchTerm]);
 
   const generateReferralLink = (serviceId) => {
-    if (!user || !isAffiliateApproved) return null;
-    return `https://digilinex.com/services/${serviceId}?ref=${user.id}`;
+    if (!effectiveIsAffiliateApproved || !referralCode) return null;
+    return `https://digilinex.com/services/${serviceId}?ref=${referralCode}`;
   };
 
   const copyReferralLink = async (serviceId) => {
@@ -181,6 +208,32 @@ const ServicesSection = ({ user, isAffiliateApproved = false, isSidebarOpen }) =
         </div>
       </motion.div>
 
+      {/* Referral & Earn Promo */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4 }}
+        className="crypto-card p-6 sm:p-8 mb-6 rounded-2xl border-cyan-400/20 relative overflow-hidden"
+      >
+        <motion.div
+          className="absolute inset-0 bg-gradient-to-r from-cyan-500/5 to-purple-500/5 opacity-0"
+          whileHover={{ opacity: 1 }}
+          transition={{ duration: 0.3 }}
+        />
+        <div className="flex flex-col md:flex-row items-center justify-between gap-4 relative z-10">
+          <div>
+            <h3 className="text-lg sm:text-xl font-bold text-white mb-1">Referral & Earn</h3>
+            <p className="text-gray-400 text-sm">Track 2-level referrals, service commissions, and daily DLX rewards.</p>
+          </div>
+          <a
+            href="/referrals"
+            className="btn-crypto-primary px-5 py-3 text-sm sm:text-base"
+          >
+            Open Tracking Dashboard
+          </a>
+        </div>
+      </motion.div>
+
       {/* Services Grid */}
       <div className="grid gap-4 sm:gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
         {filteredServices.map((service, index) => (
@@ -195,8 +248,9 @@ const ServicesSection = ({ user, isAffiliateApproved = false, isSidebarOpen }) =
               transition: { duration: 0.3, ease: "easeOut" }
             }}
             whileTap={{ scale: 0.98 }}
-            className="crypto-card group h-fit relative overflow-hidden"
+            className="group h-fit relative overflow-hidden p-[1px] rounded-2xl bg-gradient-to-r from-blue-500/40 to-purple-600/40"
           >
+            <div className="crypto-card rounded-[1rem] h-full">
             {/* Hover gradient overlay */}
             <motion.div
               className={`absolute inset-0 bg-gradient-to-r ${service.gradient} opacity-0 group-hover:opacity-10 transition-opacity duration-300`}
@@ -280,7 +334,7 @@ const ServicesSection = ({ user, isAffiliateApproved = false, isSidebarOpen }) =
                 </motion.button>
 
                 {/* Referral Link Section - Only show if affiliate approved */}
-                {isAffiliateApproved && (
+                {effectiveIsAffiliateApproved && (
                   <motion.div 
                     className="space-y-3"
                     initial={{ opacity: 0, height: 0 }}
@@ -329,7 +383,7 @@ const ServicesSection = ({ user, isAffiliateApproved = false, isSidebarOpen }) =
                 )}
 
                 {/* Affiliate Status Message */}
-                {!isAffiliateApproved && user && (
+                {!effectiveIsAffiliateApproved && (currentUser || user) && (
                   <motion.div 
                     className="text-sm text-gray-500 text-center"
                     initial={{ opacity: 0 }}
@@ -341,12 +395,13 @@ const ServicesSection = ({ user, isAffiliateApproved = false, isSidebarOpen }) =
                 )}
               </div>
             </div>
+            </div>
           </motion.div>
         ))}
       </div>
 
       {/* Affiliate Program CTA */}
-      {!isAffiliateApproved && (
+      {!effectiveIsAffiliateApproved && (
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -413,7 +468,7 @@ const ServicesSection = ({ user, isAffiliateApproved = false, isSidebarOpen }) =
 
             <motion.button 
               className="btn-crypto-primary px-6 sm:px-8 py-3 text-sm sm:text-base relative overflow-hidden"
-              onClick={() => setAffiliatePopupOpen(true)}
+              onClick={() => navigate('/affiliate-program')}
               whileHover={{ 
                 scale: 1.05,
                 boxShadow: "0 15px 35px rgba(6, 182, 212, 0.4)"
@@ -497,11 +552,7 @@ const ServicesSection = ({ user, isAffiliateApproved = false, isSidebarOpen }) =
         service={selectedService}
       />
 
-      {/* Affiliate Program Popup */}
-      <AffiliateProgramPopup
-        isOpen={affiliatePopupOpen}
-        onClose={() => setAffiliatePopupOpen(false)}
-      />
+
     </div>
   );
 };

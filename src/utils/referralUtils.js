@@ -10,8 +10,8 @@ export const generateReferralCode = (name, uid) => {
 };
 
 // Generate referral link
-export const generateReferralLink = (referralCode, baseUrl = window.location.origin) => {
-  return `${baseUrl}/?ref=${referralCode}`;
+export const generateReferralLink = (referralCode, baseUrl = 'https://digilinex.com') => {
+  return `${baseUrl}/signup?ref=${referralCode}`;
 };
 
 // Extract referral code from URL
@@ -65,9 +65,9 @@ export const calculateTotalWithTax = (amount, taxPercentage = 18) => {
 
 // Validate referral code format
 export const isValidReferralCode = (code) => {
-  // Referral code should be 8-12 characters, alphanumeric
-  const regex = /^[A-Z0-9]{8,12}$/;
-  return regex.test(code);
+  // Format: DLX{USER_ID}; allow any number of digits
+  const regex = /^DLX\d+$/;
+  return regex.test(code.toUpperCase());
 };
 
 // Generate user level based on referrals and earnings

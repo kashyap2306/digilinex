@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
+import { Medal, Coins, Wallet, BarChart3 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useApp } from '../contexts/AppContext';
 import { useNavigate } from 'react-router-dom';
@@ -407,70 +408,110 @@ const Dashboard = ({ isSidebarOpen }) => {
           </div>
         </div>
       ) : (
-      <div className="space-y-4 sm:space-y-6 px-0 sm:px-2 lg:px-4">
+      <div className="space-y-6 lg:space-y-8 p-4 sm:p-6 lg:p-8">
         {/* Welcome Section */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="text-center lg:text-left px-0 sm:px-2"
+          className="text-center lg:text-left max-w-6xl mx-auto"
         >
-          <h1 className="text-2xl sm:text-3xl lg:text-4xl xl:text-5xl font-bold bg-gradient-to-r from-cyan-400 via-purple-400 to-pink-400 bg-clip-text text-transparent mb-4">
+          <h1 className="text-2xl sm:text-3xl lg:text-4xl xl:text-5xl font-bold bg-gradient-to-r from-cyan-400 via-purple-400 to-pink-400 bg-clip-text text-transparent mb-3 sm:mb-4">
             Welcome back, {currentUser?.displayName || 'User'}!
           </h1>
-          <p className="text-lg sm:text-xl text-gray-300">
-            Here's what's happening with your account today.
+          <p className="text-base sm:text-lg text-gray-300 max-w-3xl">
+            Here’s what’s happening with your Digilinex account today.
           </p>
         </motion.div>
 
-        {/* Summary Cards */}
+        {/* Stats Overview - 2x2 on desktop, single column on mobile */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.1 }}
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4 gap-4 lg:gap-6"
+          className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6"
         >
-          {summaryCards.map((card, index) => (
-            <SummaryCard
-              key={card.title}
-              title={card.title}
-              value={card.value}
-              change={card.change}
-              changeType={card.changeType}
-              icon={card.icon}
-              color={index % 2 === 0 ? 'cyan' : 'purple'}
-            />
-          ))}
-        </motion.div>
+          {/* Current Level */}
+          <div className="rounded-2xl bg-white/5 backdrop-blur-sm border border-cyan-400/20 hover:border-cyan-400/40 shadow-[0_0_30px_rgba(88,111,255,0.15)] hover:shadow-[0_0_40px_rgba(88,111,255,0.25)] transition p-4 sm:p-6">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-blue-500 to-purple-600/80 flex items-center justify-center ring-2 ring-purple-400/30">
+                <Medal className="w-6 h-6 text-white" />
+              </div>
+              <div>
+                <h3 className="text-white text-lg sm:text-xl font-semibold">Current Level</h3>
+                <p className="text-xs sm:text-sm text-gray-400">Higher level = higher service commission %</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-3">
+              <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-[0_0_12px_rgba(124,77,255,0.5)]">
+                {dashboardData.userLevel}
+              </span>
+            </div>
+          </div>
 
-        {/* Level Progress */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.4 }}
-          className="bg-gray-800/50 backdrop-blur-md rounded-2xl p-4 sm:p-6 border border-gray-700"
-        >
-          <h3 className="text-lg sm:text-xl font-semibold text-white mb-4 sm:mb-6">Level Progress</h3>
-          <div className="space-y-3 sm:space-y-4">
-            <div className="flex items-center justify-between">
-              <span className="text-sm sm:text-base text-gray-300">Current Level</span>
-              <span className="text-sm sm:text-base text-cyan-400 font-semibold">{dashboardData.userLevel}</span>
+          {/* Total Earnings (DLX) */}
+          <div className="rounded-2xl bg-white/5 backdrop-blur-sm border border-cyan-400/20 hover:border-cyan-400/40 shadow-[0_0_30px_rgba(88,111,255,0.15)] hover:shadow-[0_0_40px_rgba(88,111,255,0.25)] transition p-4 sm:p-6">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="relative w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600/80 flex items-center justify-center ring-2 ring-cyan-400/30">
+                <div className="absolute inset-0 rounded-xl blur-md bg-cyan-400/30 animate-pulse" />
+                <Coins className="w-6 h-6 text-white relative" />
+              </div>
+              <div>
+                <h3 className="text-white text-lg sm:text-xl font-semibold">Total Earnings (DLX)</h3>
+                <p className="text-xs sm:text-sm text-gray-400">Your mined DLX to date</p>
+              </div>
             </div>
-            <div className="w-full bg-gray-700 rounded-full h-2 sm:h-3">
-              <div 
-                className="bg-gradient-to-r from-cyan-500 to-purple-500 h-2 sm:h-3 rounded-full transition-all duration-1000"
-                style={{ width: `${dashboardData.levelProgress}%` }}
-              ></div>
+            <div className="text-2xl sm:text-3xl font-bold text-cyan-300">
+              {dashboardData.claimedRewards.toFixed(2)} DLX
             </div>
-            <div className="flex items-center justify-between text-xs sm:text-sm">
-              <span className="text-gray-400">Progress</span>
-              <span className="text-gray-300">{dashboardData.levelProgress.toFixed(1)}%</span>
+          </div>
+
+          {/* Available USDT */}
+          <div className="rounded-2xl bg-white/5 backdrop-blur-sm border border-purple-400/20 hover:border-purple-400/40 shadow-[0_0_30px_rgba(124,77,255,0.15)] hover:shadow-[0_0_40px_rgba(124,77,255,0.25)] transition p-4 sm:p-6">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-purple-500 to-pink-600/80 flex items-center justify-center ring-2 ring-purple-400/30">
+                <Wallet className="w-6 h-6 text-white" />
+              </div>
+              <div>
+                <h3 className="text-white text-lg sm:text-xl font-semibold">Available USDT</h3>
+                <p className="text-xs sm:text-sm text-gray-400">Total earned from service sales</p>
+              </div>
+            </div>
+            <div className="text-2xl sm:text-3xl font-bold text-purple-300">
+              {dashboardData.totalEarnings.toFixed(2)} USDT
+            </div>
+          </div>
+
+          {/* Level Progress */}
+          <div className="rounded-2xl bg-white/5 backdrop-blur-sm border border-blue-400/20 hover:border-blue-400/40 shadow-[0_0_30px_rgba(64,118,255,0.15)] hover:shadow-[0_0_40px_rgba(64,118,255,0.25)] transition p-4 sm:p-6">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-600/80 flex items-center justify-center ring-2 ring-blue-400/30">
+                <BarChart3 className="w-6 h-6 text-white" />
+              </div>
+              <div>
+                <h3 className="text-white text-lg sm:text-xl font-semibold">Level Progress</h3>
+                <p className="text-xs sm:text-sm text-gray-400">Complete more referrals or sell more services to level up.</p>
+              </div>
+            </div>
+            <div className="space-y-3 sm:space-y-4">
+              <div className="w-full bg-gray-700/60 rounded-full h-2 sm:h-3">
+                <div 
+                  className="bg-gradient-to-r from-cyan-500 to-purple-500 h-2 sm:h-3 rounded-full transition-all duration-1000"
+                  style={{ width: `${dashboardData.levelProgress}%` }}
+                ></div>
+              </div>
+              <div className="flex items-center justify-between text-xs sm:text-sm">
+                <span className="text-gray-400">{dashboardData.userLevel} → Diamond</span>
+                <span className="text-gray-300">{dashboardData.levelProgress.toFixed(1)}%</span>
+              </div>
             </div>
           </div>
         </motion.div>
 
         {/* Services Section */}
-        <ServicesSection isSidebarOpen={isSidebarOpen} />
+        <div className="max-w-6xl mx-auto">
+          <ServicesSection isSidebarOpen={isSidebarOpen} />
+        </div>
 
         </div>
         )}

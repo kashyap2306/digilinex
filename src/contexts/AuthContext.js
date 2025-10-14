@@ -10,7 +10,7 @@ import {
   signInWithRedirect,
   getRedirectResult
 } from 'firebase/auth';
-import { doc, setDoc, getDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, setDoc, getDoc, serverTimestamp, collection, query, where, getDocs } from 'firebase/firestore';
 import { auth, db, googleProvider } from '../firebase/config';
 
 const AuthContext = createContext();
@@ -30,6 +30,41 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  // Handle OAuth redirect results (e.g., Twitter/X)
+  useEffect(() => {
+    (async () => {
+      try {
+        const result = await getRedirectResult(auth);
+        if (result && result.user) {
+          // Ensure user document exists
+          await createUserDocument(result.user, { provider: 'oauth' });
+
+          // Attach referral if stored prior to redirect
+          const pendingRef = sessionStorage.getItem('pendingRef');
+          if (pendingRef) {
+            try {
+              const usersRef = collection(db, 'users');
+              const q = query(usersRef, where('referralCode', '==', pendingRef.toUpperCase()));
+              const snap = await getDocs(q);
+              if (!snap.empty) {
+                const referrerUid = snap.docs[0].id;
+                const userRef = doc(db, 'users', result.user.uid);
+                await setDoc(userRef, { referredBy: referrerUid }, { merge: true });
+              }
+            } finally {
+              sessionStorage.removeItem('pendingRef');
+            }
+          }
+        }
+      } catch (e) {
+        // If no redirect result or storage inaccessible, just continue
+        if (process.env.NODE_ENV === 'development') {
+          console.debug('No OAuth redirect result to process:', e?.message || e);
+        }
+      }
+    })();
+  }, []);
+
   // Create user document in Firestore
   const createUserDocument = async (user, additionalData = {}) => {
     if (!user) return;
@@ -40,15 +75,27 @@ export const AuthProvider = ({ children }) => {
     if (!userSnap.exists()) {
       const { displayName, email, photoURL } = user;
       
-      // Generate unique referral code
-      const generateReferralCode = (name, email) => {
-        const namePrefix = (name || 'User').replace(/\s+/g, '').substring(0, 4).toUpperCase();
-        const emailPrefix = email.split('@')[0].substring(0, 3).toUpperCase();
-        const randomNum = Math.floor(Math.random() * 1000).toString().padStart(3, '0');
-        return `${namePrefix}${emailPrefix}${randomNum}`;
+      // Generate unique referral code per requirement: DLX{USER_ID} (numeric suffix)
+      const generateReferralCode = () => {
+        const num = Math.floor(1000 + Math.random() * 9000); // 4 digits
+        return `DLX${num}`;
       };
-      
-      const referralCode = generateReferralCode(displayName || 'User', email);
+
+      // Ensure uniqueness by checking Firestore
+      let referralCode = generateReferralCode();
+      try {
+        let attempts = 0;
+        while (attempts < 5) {
+          const usersRef = collection(db, 'users');
+          const q = query(usersRef, where('referralCode', '==', referralCode));
+          const snap = await getDocs(q);
+          if (snap.empty) break; // unique
+          referralCode = generateReferralCode();
+          attempts += 1;
+        }
+      } catch (e) {
+        console.warn('Referral code uniqueness check failed, proceeding with generated code.', e);
+      }
       
       try {
         await setDoc(userRef, {

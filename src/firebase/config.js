@@ -1,6 +1,6 @@
 // Firebase configuration
 import { initializeApp } from 'firebase/app';
-import { getAuth, GoogleAuthProvider, setPersistence, browserLocalPersistence } from 'firebase/auth';
+import { getAuth, GoogleAuthProvider, GithubAuthProvider, OAuthProvider, TwitterAuthProvider, setPersistence, browserLocalPersistence } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
 import { getStorage } from 'firebase/storage';
 
@@ -28,8 +28,11 @@ setPersistence(auth, browserLocalPersistence).catch((error) => {
   console.error("Error setting auth persistence:", error);
 });
 
-// Initialize Google Auth Provider with proper configuration
+// Initialize Auth Providers with proper configuration
 export const googleProvider = new GoogleAuthProvider();
+export const githubProvider = new GithubAuthProvider();
+export const appleProvider = new OAuthProvider('apple.com');
+export const twitterProvider = new TwitterAuthProvider();
 
 // Configure Google provider for better reliability
 googleProvider.setCustomParameters({
@@ -39,6 +42,10 @@ googleProvider.setCustomParameters({
 // Add required scopes
 googleProvider.addScope('email');
 googleProvider.addScope('profile');
+
+// Configure GitHub provider
+githubProvider.addScope('read:user');
+githubProvider.addScope('user:email');
 
 // Firestore connection verification
 try {
