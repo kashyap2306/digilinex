@@ -169,14 +169,14 @@ const Wallet = () => {
         createdAt: serverTimestamp(),
         status: 'pending'
       });
-      addNotification('Withdrawal request submitted', 'success');
+      addNotification('Withdrawal request submitted successfully. Funds will be processed within 30 minutes.', 'success');
     } catch (err) {
       console.error('Failed to submit withdrawal request', err);
       addNotification('Failed to submit withdrawal request', 'error');
     }
   };
 
-  const handleDepositProceed = async ({ amount, method, currency, txHash, referenceId }) => {
+  const handleDepositProceed = async ({ amount, currency, blockchain, txHash, utr }) => {
     try {
       if (!user?.uid || !amount) return;
       await addDoc(collection(db, 'transactions'), {
@@ -184,14 +184,18 @@ const Wallet = () => {
         type: 'deposit',
         currency: currency || 'USDT',
         amount: Number(amount),
-        method,
+        blockchain: blockchain || null,
         txHash: txHash || null,
-        referenceId: referenceId || null,
+        utr: utr || null,
         description: 'Wallet deposit',
         status: 'pending',
         createdAt: serverTimestamp()
       });
-      addNotification('Deposit submitted. Awaiting admin approval.', 'success');
+      if ((currency || 'USDT') === 'USDT') {
+        addNotification('Transaction submitted successfully. Normally, USDT will be credited within 5–30 minutes.', 'success');
+      } else {
+        addNotification('Payment request submitted successfully. Normally, INR will be credited within 5–30 minutes.', 'success');
+      }
       await fetchWalletData();
     } catch (err) {
       console.error('Deposit failed', err);
@@ -254,6 +258,36 @@ const Wallet = () => {
             </div>
           </div>
 
+          {/* Main Wallet */}
+          <div className="crypto-card p-6 hover:scale-[1.01] transition-transform rounded-2xl mb-6">
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center space-x-2">
+                <BanknotesIcon className="w-6 h-6 text-green-400" />
+                <span className="text-white font-semibold">Main Wallet</span>
+              </div>
+            </div>
+            <p className="text-3xl font-bold text-white">
+              {showBalances ? `₹${(walletData?.inrBalance || 0).toLocaleString('en-IN')}` : '••••••'}
+            </p>
+            <p className="text-sm text-gray-400 mt-1">
+              {showBalances ? `${(walletData?.usdtBalance || 0).toFixed(2)} USDT` : ''}
+            </p>
+            <div className="mt-4 grid grid-cols-2 gap-3">
+              <button
+                onClick={() => setDepositOpen(true)}
+                className="px-4 py-2 rounded-xl bg-gradient-to-r from-green-600 to-emerald-600 text-white shadow-lg hover:scale-[1.02] transition-transform"
+              >
+                Add Funds
+              </button>
+              <button
+                onClick={() => setWithdrawOpen(true)}
+                className="px-4 py-2 rounded-xl bg-gradient-to-r from-green-600 to-emerald-600 text-white shadow-lg hover:scale-[1.02] transition-transform"
+              >
+                Withdraw
+              </button>
+            </div>
+          </div>
+
           {/* Purchase Wallet */}
           <div className="crypto-card p-6 hover:scale-[1.01] transition-transform rounded-2xl">
             <div className="flex items-center justify-between mb-3">
@@ -271,10 +305,10 @@ const Wallet = () => {
                 Add Funds
               </button>
               <button
-                onClick={() => (window.location.href = '/services')}
+                onClick={() => (window.location.href = '/dashboard/')}
                 className="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-green-600 text-white shadow-lg hover:scale-[1.02] transition-transform"
               >
-                Spend on Services
+                Purchase Service
               </button>
             </div>
             <div className="mt-4">
@@ -294,57 +328,6 @@ const Wallet = () => {
             </div>
           </div>
 
-          {/* Total Assets Summary */}
-          <div className="crypto-card p-6 mb-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-gray-400">Total Assets</p>
-                <h3 className="text-2xl font-bold text-white">
-                  ₹{((walletData?.inrBalance || 0) + (walletData?.usdtBalance || 0) * (walletData?.conversionRate || 83.25)).toLocaleString('en-IN')}
-                </h3>
-                <p className="text-sm text-gray-400">Includes INR and USDT (converted)</p>
-              </div>
-            </div>
-          </div>
-
-          {/* Balance Overview */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-            <div className="crypto-card p-6 hover:scale-[1.01] transition-transform rounded-2xl">
-              <div className="flex items-center justify-between mb-3">
-                <div className="flex items-center space-x-2">
-                  <CurrencyRupeeIcon className="w-6 h-6 text-cyan-400" />
-                  <span className="text-white font-semibold">INR Wallet</span>
-                </div>
-              </div>
-              <p className="text-3xl font-bold text-white">{showBalances ? `₹${(walletData?.inrBalance || 0).toLocaleString('en-IN')}` : '••••••'}</p>
-            </div>
-
-            <div className="crypto-card p-6 hover:scale-[1.01] transition-transform rounded-2xl">
-              <div className="flex items-center justify-between mb-3">
-                <div className="flex items-center space-x-2">
-                  <BanknotesIcon className="w-6 h-6 text-green-400" />
-                  <span className="text-white font-semibold">USDT Wallet</span>
-                </div>
-              </div>
-              <p className="text-3xl font-bold text-white">{showBalances ? `${(walletData?.usdtBalance || 0).toFixed(2)} USDT` : '••••••'}</p>
-              <div className="mt-4 flex items-center justify-between">
-                <button
-                  onClick={() => setDepositOpen(true)}
-                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-lg shadow-cyan-500/30 hover:scale-[1.02] transition-transform"
-                >
-                  Deposit
-                </button>
-                {walletData?.usdtDepositAddress && (
-                  <button
-                    onClick={() => navigator.clipboard.writeText(walletData.usdtDepositAddress)}
-                    className="text-xs text-gray-300 hover:text-white"
-                  >
-                    Copy Address
-                  </button>
-                )}
-              </div>
-            </div>
-          </div>
 
           {/* Transaction History */}
           <div className="crypto-card p-6">

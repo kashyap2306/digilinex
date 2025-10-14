@@ -85,6 +85,7 @@ const NotificationCenter = ({ isOpen, onClose }) => {
       actionRequired: false,
       scheduledTime: '2:00 AM EST'
     },
+    /*
     {
       id: 6,
       type: 'activity',
@@ -99,6 +100,7 @@ const NotificationCenter = ({ isOpen, onClose }) => {
       actionRequired: false,
       level: 'Silver'
     }
+    */
   ];
 
   const categories = [

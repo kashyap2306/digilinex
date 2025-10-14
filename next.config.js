@@ -3,6 +3,9 @@ const nextConfig = {
   experimental: {
     appDir: true,
   },
+  images: {
+    domains: ['placehold.co', 'cdn.pixabay.com'],
+  },
   // Disable React strict mode for better compatibility
   reactStrictMode: false,
   // Configure static file serving

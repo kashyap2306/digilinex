@@ -223,12 +223,12 @@ const ManageAffiliateRequests = () => {
           icon="📋"
           color="blue"
         />
-        <StatsCard
+        {/* <StatsCard
           title="Pending Review"
           value={stats.pendingRequests}
           icon="⏳"
           color="yellow"
-        />
+        /> */}
         <StatsCard
           title="Approved"
           value={stats.approvedRequests}
@@ -269,7 +269,7 @@ const ManageAffiliateRequests = () => {
               className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
               <option value="all">All Status</option>
-              <option value="pending">Pending</option>
+              {/* <option value="pending">Pending</option> */}
               <option value="approved">Approved</option>
               <option value="rejected">Rejected</option>
             </select>

@@ -66,13 +66,13 @@ const WalletManagementAdmin = () => {
               balance: 15750.50,
               totalEarned: 25000,
               totalWithdrawn: 9249.50,
-              pendingWithdrawals: 0
+              // pendingWithdrawals: 0
             },
             usdt: {
               balance: 245.75,
               totalEarned: 400,
               totalWithdrawn: 154.25,
-              pendingWithdrawals: 0
+              // pendingWithdrawals: 0
             }
           },
           recentTransactions: [
@@ -94,13 +94,13 @@ const WalletManagementAdmin = () => {
               balance: 8250.00,
               totalEarned: 12000,
               totalWithdrawn: 3750,
-              pendingWithdrawals: 1500
+              // pendingWithdrawals: 1500
             },
             usdt: {
               balance: 125.30,
               totalEarned: 200,
               totalWithdrawn: 74.70,
-              pendingWithdrawals: 50
+              // pendingWithdrawals: 50
             }
           },
           recentTransactions: [
@@ -122,7 +122,7 @@ const WalletManagementAdmin = () => {
               balance: 22100.75,
               totalEarned: 35000,
               totalWithdrawn: 12899.25,
-              pendingWithdrawals: 0
+              // pendingWithdrawals: 0
             },
             usdt: {
               balance: 380.90,
@@ -393,11 +393,11 @@ const WalletManagementAdmin = () => {
                             <p className="text-white font-semibold">
                               {formatCurrency(user.wallet.inr.balance, 'INR')}
                             </p>
-                            {user.wallet.inr.pendingWithdrawals > 0 && (
+                            {/* {user.wallet.inr.pendingWithdrawals > 0 && (
                               <p className="text-yellow-400 text-sm">
                                 Pending: {formatCurrency(user.wallet.inr.pendingWithdrawals, 'INR')}
                               </p>
-                            )}
+                            )} */}
                           </div>
                         </div>
                       </td>
@@ -408,11 +408,11 @@ const WalletManagementAdmin = () => {
                             <p className="text-white font-semibold">
                               {formatCurrency(user.wallet.usdt.balance, 'USDT')}
                             </p>
-                            {user.wallet.usdt.pendingWithdrawals > 0 && (
+                            {/* {user.wallet.usdt.pendingWithdrawals > 0 && (
                               <p className="text-yellow-400 text-sm">
                                 Pending: {formatCurrency(user.wallet.usdt.pendingWithdrawals, 'USDT')}
                               </p>
-                            )}
+                            )} */}
                           </div>
                         </div>
                       </td>
@@ -559,7 +559,7 @@ const WalletManagementAdmin = () => {
                             </p>
                           </div>
                           <div>
-                            <p className="text-gray-400">Pending</p>
+                            {/* <p className="text-gray-400">Pending</p> */}
                             <p className="text-yellow-400 font-semibold">
                               {formatCurrency(selectedUser.wallet.inr.pendingWithdrawals, 'INR')}
                             </p>
@@ -593,7 +593,7 @@ const WalletManagementAdmin = () => {
                             </p>
                           </div>
                           <div>
-                            <p className="text-gray-400">Pending</p>
+                            {/* <p className="text-gray-400">Pending</p> */}
                             <p className="text-yellow-400 font-semibold">
                               {formatCurrency(selectedUser.wallet.usdt.pendingWithdrawals, 'USDT')}
                             </p>

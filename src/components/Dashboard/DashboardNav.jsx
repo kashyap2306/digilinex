@@ -79,6 +79,16 @@ const DashboardNav = () => {
       )
     },
     {
+      name: 'Commission & Rewards',
+      path: '/commission',
+      icon: (
+        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 17a4 4 0 100-8 4 4 0 000 8z" />
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      )
+    },
+    {
       name: 'Rewards',
       path: '/rewards',
       icon: (

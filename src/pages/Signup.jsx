@@ -5,7 +5,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useApp } from '../contexts/AppContext';
 import { db } from '../firebase/config';
-import { collection, getDocs, query, where } from 'firebase/firestore';
+import { collection, getDocs, query, where, doc, getDoc } from 'firebase/firestore';
 import { isValidReferralCode } from '../utils/referralUtils';
 import SignupSuccess from '../components/SignupSuccess';
 
@@ -31,17 +31,35 @@ const Signup = () => {
     }
   }, [currentUser, signupSuccess]);
 
-  // Auto-fill referral code from URL if present
+  // Auto-fill referral code from URL if present (supports ?ref=<userId> or ?ref=<referralCode>)
   React.useEffect(() => {
-    try {
-      const params = new URLSearchParams(window.location.search);
-      const ref = (params.get('ref') || '').toUpperCase();
-      if (ref) {
-        setReferralCode(ref);
+    (async () => {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const refParam = (params.get('ref') || '').trim();
+        if (!refParam) return;
+
+        // Try interpreting refParam as a userId first
+        try {
+          const userDocRef = doc(db, 'users', refParam);
+          const userDoc = await getDoc(userDocRef);
+          if (userDoc.exists()) {
+            const refCode = (userDoc.data().referralCode || '').toUpperCase();
+            if (refCode) {
+              setReferralCode(refCode);
+              return;
+            }
+          }
+        } catch (_) {
+          // fall through to treat as code
+        }
+
+        // Fallback: treat refParam as a referral code value
+        setReferralCode(refParam.toUpperCase());
+      } catch (e) {
+        // ignore
       }
-    } catch (e) {
-      // ignore
-    }
+    })();
   }, []);
 
   const handleSubmit = async (e) => {

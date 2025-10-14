@@ -10,8 +10,20 @@ export const generateReferralCode = (name, uid) => {
 };
 
 // Generate referral link
-export const generateReferralLink = (referralCode, baseUrl = 'https://digilinex.com') => {
-  return `${baseUrl}/signup?ref=${referralCode}`;
+export const generateReferralLink = (referralCode, userId = null, baseUrl) => {
+  // Prefer current origin; fallback to production domain
+  let host = baseUrl;
+  try {
+    if (!host) {
+      const origin = typeof window !== 'undefined' ? window.location.origin : '';
+      host = origin && origin.includes('localhost') ? 'http://localhost:3000' : 'https://digilinex.com';
+    }
+  } catch (e) {
+    host = 'https://digilinex.com';
+  }
+  // Spec: use `ref=<userId>` for user-based links, otherwise `ref=<referralCode>`
+  const refParam = userId ? `ref=${userId}` : `ref=${referralCode}`;
+  return `${host}/signup?${refParam}`;
 };
 
 // Extract referral code from URL
@@ -85,16 +97,16 @@ export const calculateUserLevel = (totalReferrals, totalEarnings) => {
 };
 
 // Get level color for UI
-export const getLevelColor = (level) => {
-  const colors = {
-    'Diamond': 'text-purple-600 bg-purple-100',
-    'Gold': 'text-yellow-600 bg-yellow-100',
-    'Silver': 'text-gray-600 bg-gray-100',
-    'Bronze': 'text-orange-600 bg-orange-100',
-    'Starter': 'text-green-600 bg-green-100'
-  };
-  return colors[level] || colors['Starter'];
-};
+// export const getLevelColor = (level) => {
+//   const colors = {
+//     'Diamond': 'text-purple-600 bg-purple-100',
+//     'Gold': 'text-yellow-600 bg-yellow-100',
+//     'Silver': 'text-gray-600 bg-gray-100',
+//     'Bronze': 'text-orange-600 bg-orange-100',
+//     'Starter': 'text-green-600 bg-green-100'
+//   };
+//   return colors[level] || colors['Starter'];
+// };
 
 // Copy text to clipboard
 export const copyToClipboard = async (text) => {
@@ -137,42 +149,42 @@ export const shareReferralLink = async (referralLink, title = 'Join DigiLinex') 
 };
 
 // Get level benefits
-export const getLevelBenefits = (level) => {
-  const benefits = {
-    'Diamond': [
-      '15% commission on all referrals',
-      'Priority customer support',
-      'Exclusive Diamond member events',
-      'Advanced analytics dashboard',
-      'Custom referral codes',
-      'Monthly bonus rewards'
-    ],
-    'Gold': [
-      '12% commission on all referrals',
-      'Priority customer support',
-      'Gold member events',
-      'Enhanced analytics dashboard',
-      'Custom referral codes'
-    ],
-    'Silver': [
-      '10% commission on all referrals',
-      'Priority customer support',
-      'Silver member events',
-      'Basic analytics dashboard'
-    ],
-    'Bronze': [
-      '8% commission on all referrals',
-      'Email support priority',
-      'Bronze member events'
-    ],
-    'Starter': [
-      '5% commission on all referrals',
-      'Standard customer support'
-    ]
-  };
+// export const getLevelBenefits = (level) => {
+//   const benefits = {
+//     'Diamond': [
+//       '15% commission on all referrals',
+//       'Priority customer support',
+//       'Exclusive Diamond member events',
+//       'Advanced analytics dashboard',
+//       'Custom referral codes',
+//       'Monthly bonus rewards'
+//     ],
+//     'Gold': [
+//       '12% commission on all referrals',
+//       'Priority customer support',
+//       'Gold member events',
+//       'Enhanced analytics dashboard',
+//       'Custom referral codes'
+//     ],
+//     'Silver': [
+//       '10% commission on all referrals',
+//       'Priority customer support',
+//       'Silver member events',
+//       'Basic analytics dashboard'
+//     ],
+//     'Bronze': [
+//       '8% commission on all referrals',
+//       'Email support priority',
+//       'Bronze member events'
+//     ],
+//     'Starter': [
+//       '5% commission on all referrals',
+//       'Standard customer support'
+//     ]
+//   };
   
-  return benefits[level] || benefits['Starter'];
-};
+//   return benefits[level] || benefits['Starter'];
+// };
 
 // Get referral statistics summary
 export const getReferralStats = (referrals = [], commissions = []) => {

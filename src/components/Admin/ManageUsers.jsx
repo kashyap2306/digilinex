@@ -9,7 +9,7 @@ const ManageUsers = () => {
   const [loading, setLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState('all');
-  const [filterLevel, setFilterLevel] = useState('all');
+  // const [filterLevel, setFilterLevel] = useState('all');
   const [selectedUser, setSelectedUser] = useState(null);
   const [showUserModal, setShowUserModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -26,7 +26,7 @@ const ManageUsers = () => {
         email: 'john@example.com',
         phone: '+1234567890',
         status: 'active',
-        level: 'Diamond',
+        // level: 'Diamond',
         referralCode: 'JD123456',
         totalReferrals: 25,
         totalCommission: 1250.00,
@@ -42,7 +42,7 @@ const ManageUsers = () => {
         email: 'jane@example.com',
         phone: '+1234567891',
         status: 'active',
-        level: 'Gold',
+        // level: 'Gold',
         referralCode: 'JS789012',
         totalReferrals: 18,
         totalCommission: 900.00,
@@ -58,7 +58,7 @@ const ManageUsers = () => {
         email: 'mike@example.com',
         phone: '+1234567892',
         status: 'suspended',
-        level: 'Silver',
+        // level: 'Silver',
         referralCode: 'MJ345678',
         totalReferrals: 12,
         totalCommission: 600.00,
@@ -74,7 +74,7 @@ const ManageUsers = () => {
         email: 'sarah@example.com',
         phone: '+1234567893',
         status: 'active',
-        level: 'Bronze',
+        // level: 'Bronze',
         referralCode: 'SW901234',
         totalReferrals: 8,
         totalCommission: 400.00,
@@ -90,7 +90,7 @@ const ManageUsers = () => {
         email: 'david@example.com',
         phone: '+1234567894',
         status: 'inactive',
-        level: 'Beginner',
+        // level: 'Beginner',
         referralCode: 'DB567890',
         totalReferrals: 2,
         totalCommission: 100.00,
@@ -113,14 +113,14 @@ const ManageUsers = () => {
                            user.referralCode.toLowerCase().includes(searchTerm.toLowerCase());
       
       const matchesStatus = filterStatus === 'all' || user.status === filterStatus;
-      const matchesLevel = filterLevel === 'all' || user.level === filterLevel;
+      // const matchesLevel = filterLevel === 'all' || user.level === filterLevel;
       
-      return matchesSearch && matchesStatus && matchesLevel;
+      return matchesSearch && matchesStatus; // && matchesLevel;
     });
     
     setFilteredUsers(filtered);
     setCurrentPage(1);
-  }, [searchTerm, filterStatus, filterLevel, users]);
+  }, [searchTerm, filterStatus, users]); // , filterLevel
 
   // Calculate statistics
   const stats = {
@@ -172,16 +172,16 @@ const ManageUsers = () => {
     }
   };
 
-  const getLevelColor = (level) => {
-    switch (level) {
-      case 'Diamond': return 'text-purple-600 bg-purple-100';
-      case 'Gold': return 'text-yellow-600 bg-yellow-100';
-      case 'Silver': return 'text-gray-600 bg-gray-100';
-      case 'Bronze': return 'text-orange-600 bg-orange-100';
-      case 'Beginner': return 'text-blue-600 bg-blue-100';
-      default: return 'text-gray-600 bg-gray-100';
-    }
-  };
+  // const getLevelColor = (level) => {
+  //   switch (level) {
+  //     case 'Diamond': return 'text-purple-600 bg-purple-100';
+  //     case 'Gold': return 'text-yellow-600 bg-yellow-100';
+  //     case 'Silver': return 'text-gray-600 bg-gray-100';
+  //     case 'Bronze': return 'text-orange-600 bg-orange-100';
+  //     case 'Beginner': return 'text-blue-600 bg-blue-100';
+  //     default: return 'text-gray-600 bg-gray-100';
+  //   }
+  // };
 
   return (
     <div className="space-y-6">
@@ -256,7 +256,7 @@ const ManageUsers = () => {
             </select>
           </div>
           
-          <div>
+          {/* <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Level
             </label>
@@ -272,7 +272,7 @@ const ManageUsers = () => {
               <option value="Bronze">Bronze</option>
               <option value="Beginner">Beginner</option>
             </select>
-          </div>
+          </div> */}
           
           <div className="flex items-end">
             <Button 
@@ -281,7 +281,7 @@ const ManageUsers = () => {
               onClick={() => {
                 setSearchTerm('');
                 setFilterStatus('all');
-                setFilterLevel('all');
+                // setFilterLevel('all');
               }}
             >
               Clear Filters
@@ -341,9 +341,9 @@ const ManageUsers = () => {
                       <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getStatusColor(user.status)}`}>
                         {user.status}
                       </span>
-                      <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getLevelColor(user.level)}`}>
+                      {/* <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getLevelColor(user.level)}`}>
                         {user.level}
-                      </span>
+                      </span> */}
                     </div>
                   </td>
                   
@@ -467,12 +467,12 @@ const ManageUsers = () => {
                       {selectedUser.status}
                     </span>
                   </div>
-                  <div>
+                  {/* <div>
                     <span className="font-medium">Level:</span>
                     <span className={`ml-2 px-2 py-1 text-xs font-semibold rounded-full ${getLevelColor(selectedUser.level)}`}>
                       {selectedUser.level}
                     </span>
-                  </div>
+                  </div> */}
                   <div><span className="font-medium">Referral Code:</span> {selectedUser.referralCode}</div>
                 </div>
               </div>

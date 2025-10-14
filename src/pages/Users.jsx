@@ -72,13 +72,13 @@ const Users = () => {
     );
   };
 
-  const getUserLevel = (referralCount) => {
-    if (referralCount >= 100) return { name: 'Diamond', color: 'text-purple-400' };
-    if (referralCount >= 50) return { name: 'Platinum', color: 'text-gray-300' };
-    if (referralCount >= 25) return { name: 'Gold', color: 'text-yellow-400' };
-    if (referralCount >= 10) return { name: 'Silver', color: 'text-gray-400' };
-    return { name: 'Bronze', color: 'text-orange-400' };
-  };
+  // const getUserLevel = (referralCount) => {
+  //   if (referralCount >= 100) return { name: 'Diamond', color: 'text-purple-400' };
+  //   if (referralCount >= 50) return { name: 'Platinum', color: 'text-gray-300' };
+  //   if (referralCount >= 25) return { name: 'Gold', color: 'text-yellow-400' };
+  //   if (referralCount >= 10) return { name: 'Silver', color: 'text-gray-400' };
+  //   return { name: 'Bronze', color: 'text-orange-400' };
+  // };
 
   const totalPages = Math.ceil(totalUsers / usersPerPage);
 
@@ -158,7 +158,7 @@ const Users = () => {
                 <p className="text-2xl font-bold text-white">{users.filter(u => u.status === 'pending').length}</p>
               </div>
             </div>
-          </motion.div>
+          </motion.div> */}
 
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -233,7 +233,7 @@ const Users = () => {
                     <th>User</th>
                     <th>Email</th>
                     <th>Status</th>
-                    <th>Level</th>
+                    {/* <th>Level</th> */}
                     <th>Referrals</th>
                     <th>Joined</th>
                     <th>Actions</th>
@@ -241,7 +241,7 @@ const Users = () => {
                 </thead>
                 <tbody>
                   {users.map((user, index) => {
-                    const level = getUserLevel(user.referralCount || 0);
+                    // const level = getUserLevel(user.referralCount || 0);
                     return (
                       <motion.tr
                         key={user.id}
@@ -268,11 +268,11 @@ const Users = () => {
                         </td>
                         <td className="text-gray-300">{user.email}</td>
                         <td>{getStatusBadge(user.status)}</td>
-                        <td>
+                        {/* <td>
                           <span className={`font-medium ${level.color}`}>
                             {level.name}
                           </span>
-                        </td>
+                        </td> */}
                         <td className="text-gray-300">{user.referralCount || 0}</td>
                         <td className="text-gray-300">
                           {user.createdAt.toLocaleDateString()}

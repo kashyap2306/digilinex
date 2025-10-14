@@ -23,8 +23,9 @@ import About from './pages/About';
 import Contact from './pages/Contact';
 import Dashboard from './pages/Dashboard';
 import Users from './pages/Users';
-import Rewards from './pages/Rewards';
-import Levels from './pages/Levels';
+import RewardsBadges from './pages/RewardsBadges';
+import Commission from './pages/Commission';
+
 import Orders from './pages/Orders';
 import Transactions from './pages/Transactions';
 import AffiliateProgram from './pages/AffiliateProgram';
@@ -118,6 +119,7 @@ const LayoutWrapper = ({ children }) => {
     '/dashboard', 
     '/users',
     '/rewards',
+    '/commission',
     '/levels',
     '/orders', 
     '/dashboard/orders',
@@ -185,8 +187,9 @@ function App() {
                   {/* Protected Routes */}
                   <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
                   <Route path="/users" element={<ProtectedRoute><Users /></ProtectedRoute>} />
-                  <Route path="/rewards" element={<ProtectedRoute><Rewards /></ProtectedRoute>} />
-                  <Route path="/levels" element={<ProtectedRoute><Levels /></ProtectedRoute>} />
+                  <Route path="/rewards" element={<ProtectedRoute><RewardsBadges /></ProtectedRoute>} />
+                  <Route path="/commission" element={<ProtectedRoute><Commission /></ProtectedRoute>} />
+
                   <Route path="/orders" element={<ProtectedRoute><Orders /></ProtectedRoute>} />
                   <Route path="/dashboard/orders" element={<ProtectedRoute><Orders /></ProtectedRoute>} />
                   <Route path="/transactions" element={<ProtectedRoute><Transactions /></ProtectedRoute>} />

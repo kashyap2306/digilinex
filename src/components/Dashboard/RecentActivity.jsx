@@ -62,17 +62,17 @@ const RecentActivity = ({ limit = 5 }) => {
       icon: '🎁',
       color: 'yellow'
     },
-    {
-      id: 6,
-      type: 'level',
-      title: 'Level Up!',
-      description: 'Reached Silver tier',
-      amount: 'Level 2',
-      time: '2 days ago',
-      status: 'completed',
-      icon: '⭐',
-      color: 'cyan'
-    }
+    // {
+    //   id: 6,
+    //   type: 'level',
+    //   title: 'Level Up!',
+    //   description: 'Reached Silver tier',
+    //   amount: 'Level 2',
+    //   time: '2 days ago',
+    //   status: 'completed',
+    //   icon: '⭐',
+    //   color: 'cyan'
+    // }
   ];
 
   useEffect(() => {

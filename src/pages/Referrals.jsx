@@ -6,6 +6,8 @@ import { doc, getDoc, collection, query, where, orderBy, getDocs, addDoc, server
 import { db } from '../firebase/config';
 import { generateReferralLink as genLink, copyToClipboard as copyUtil, shareReferralLink, formatCurrency as fmtCurrency } from '../utils/referralUtils';
 import DashboardLayout from '../components/Dashboard/DashboardLayout';
+import ReferralLinkCard from '../components/Referrals/ReferralLinkCard';
+import MyReferralsTable from '../components/Referrals/MyReferralsTable';
 import {
   UserGroupIcon,
   CurrencyRupeeIcon,
@@ -30,8 +32,6 @@ const Referrals = () => {
     referralCode: '',
     totalReferrals: 0,
     totalEarnings: 0,
-    pendingCommissions: 0,
-    level: 1,
     referrals: [],
     commissions: []
   });
@@ -145,23 +145,10 @@ const Referrals = () => {
         .filter(c => c.status === 'completed')
         .reduce((sum, c) => sum + (c.amount || 0), 0);
 
-      const pendingCommissions = commissions
-        .filter(c => c.status === 'pending')
-        .reduce((sum, c) => sum + (c.amount || 0), 0);
-
-      // Calculate level based on referrals
-      let level = 1;
-      if (l1Referrals.length >= 50) level = 5;
-      else if (l1Referrals.length >= 25) level = 4;
-      else if (l1Referrals.length >= 10) level = 3;
-      else if (l1Referrals.length >= 5) level = 2;
-
       setReferralData({
         referralCode,
         totalReferrals: l1Referrals.length,
         totalEarnings,
-        pendingCommissions,
-        level,
         referrals: l1Referrals.slice(0, 10), // Latest 10 referrals
         commissions: commissions.slice(0, 10) // Latest 10 commissions
       });
@@ -229,7 +216,7 @@ const Referrals = () => {
   };
 
   // Generate referral link
-  const generateReferralLink = (code) => genLink(code);
+  const generateReferralLink = (code) => genLink(code, user?.uid);
 
   // Copy to clipboard
   const copyToClipboard = async (text) => copyUtil(text);
@@ -376,23 +363,7 @@ const Referrals = () => {
               <p className="text-base font-semibold text-green-400">{fmtCurrency(tracking.serviceIncomeINR)} • {tracking.serviceIncomeUSDT.toFixed(4)} USDT</p>
             </div>
 
-            <div className="crypto-card p-4 sm:p-5 mb-4 md:mb-0 text-center md:text-left">
-              <div className="flex items-center justify-center md:justify-start space-x-2 mb-2">
-                <ClockIcon className="w-5 h-5 text-yellow-400" />
-                <span className="text-gray-400 text-sm">Pending</span>
-              </div>
-              <p className="text-base font-semibold text-yellow-400">
-                {fmtCurrency(referralData.pendingCommissions)}
-              </p>
-            </div>
 
-            <div className="crypto-card p-4 sm:p-5 mb-4 md:mb-0 text-center md:text-left">
-              <div className="flex items-center justify-center md:justify-start space-x-2 mb-2">
-                <TrophyIcon className="w-5 h-5 text-purple-400" />
-                <span className="text-gray-400 text-sm">Level</span>
-              </div>
-              <p className="text-base font-semibold text-purple-400">Level {referralData.level}</p>
-            </div>
 
             <div className="crypto-card p-4 sm:p-5 mb-4 md:mb-0 text-center md:text-left">
               <div className="flex items-center justify-center md:justify-start space-x-2 mb-2">
@@ -405,63 +376,14 @@ const Referrals = () => {
           </div>
 
           {/* Referral Link Section */}
-          <div className="crypto-card p-6 mb-6 rounded-2xl shadow-2xl shadow-purple-800/30">
-            <h2 className="text-xl font-semibold text-white mb-4">Your Referral Link</h2>
-            <div className="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4">
-              <div className="flex-1 w-full">
-                <div className="flex items-center space-x-2 overflow-x-auto">
-                  <input
-                    type="text"
-                    value={generateReferralLink(referralData.referralCode)}
-                    readOnly
-                    className="flex-1 px-4 py-3 bg-gray-800/80 border border-purple-500/40 focus:border-purple-400 rounded-2xl font-mono text-sm text-white shadow-inner overflow-x-auto whitespace-nowrap"
-                  />
-                  <button
-                    onClick={handleCopyReferralLink}
-                    className={`px-6 py-3 rounded-2xl font-medium transition-all duration-300 flex items-center space-x-2 shadow-lg hover:shadow-purple-500/40 active:scale-[0.98] ${
-                      copied 
-                        ? 'bg-green-600 text-white' 
-                        : 'bg-gradient-to-r from-purple-600 to-pink-600 text-white hover:from-purple-500 hover:to-pink-500'
-                    }`}
-                  >
-                    {copied ? (
-                      <>
-                        <CheckIcon className="w-5 h-5" />
-                        <span>Copied!</span>
-                      </>
-                    ) : (
-                      <>
-                        <ClipboardDocumentIcon className="w-5 h-5" />
-                        <span>Copy</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-              </div>
-            </div>
-            
-            <div className="flex flex-wrap gap-3 mt-4 justify-center">
-              <button
-                onClick={handleShareReferralLink}
-                className="bg-gradient-to-r from-purple-600 to-blue-600 text-white hover:from-purple-500 hover:to-blue-500 px-6 py-3 rounded-2xl flex items-center space-x-2 transition-all shadow-lg hover:shadow-blue-500/40 active:scale-[0.98]"
-              >
-                <ShareIcon className="w-5 h-5" />
-                <span>Share</span>
-              </button>
-              <button
-                onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(`Join DigiLinex and start earning! Use my referral link: ${generateReferralLink(referralData.referralCode)}`)}`)}
-                className="bg-green-600 hover:bg-green-500 text-white w-12 h-12 rounded-full flex items-center justify-center transition-all shadow-lg hover:shadow-green-500/40 active:scale-[0.98]"
-              >
-                <span className="text-lg">💬</span>
-              </button>
-              <button
-                onClick={() => window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(`Join DigiLinex with my referral link and start earning! ${generateReferralLink(referralData.referralCode)}`)}`)}
-                className="bg-blue-500 hover:bg-blue-400 text-white w-12 h-12 rounded-full flex items-center justify-center transition-all shadow-lg hover:shadow-blue-500/40 active:scale-[0.98]"
-              >
-                <span className="text-lg">🐦</span>
-              </button>
-            </div>
-          </div>
+          {referralData.referralCode && (
+            <ReferralLinkCard
+              referralCode={referralData.referralCode}
+              userId={user?.uid}
+              onCopy={handleCopyReferralLink}
+              onShare={handleShareReferralLink}
+            />
+          )}
 
           {/* DLX Wallet Card */}
           <div className="crypto-card p-6 mb-6 rounded-2xl border border-purple-500/30 shadow-lg hover:scale-[1.01] transition-transform">
@@ -549,6 +471,9 @@ const Referrals = () => {
               )}
             </div>
           </div>
+
+          {/* My Referrals Table */}
+          <MyReferralsTable userId={user?.uid} />
 
           {/* Swap Modal */}
           {swapOpen && (
@@ -639,7 +564,7 @@ const Referrals = () => {
 
           {/* Tab Navigation */}
           <div className="crypto-card p-1">
-            <div className="flex space-x-1 overflow-x-auto snap-x snap-mandatory px-2 -mx-2">
+            <div className="flex flex-wrap justify-center gap-2 p-2">
               {tabs.map((tab) => {
                 const Icon = tab.icon;
                 return (
@@ -672,32 +597,7 @@ const Referrals = () => {
           >
             {activeTab === 'overview' && (
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                {/* Level Benefits */}
-                <div className="crypto-card p-6">
-                  <h3 className="text-lg font-semibold text-white mb-4">Level Benefits</h3>
-                  <div className="space-y-3">
-                    <div className="flex items-center space-x-3">
-                      <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                      <span className="text-gray-300">20% commission on direct (L1) purchases</span>
-                    </div>
-                    <div className="flex items-center space-x-3">
-                      <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                      <span className="text-gray-300">5% commission on indirect (L2) purchases</span>
-                    </div>
-                    <div className="flex items-center space-x-3">
-                      <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                      <span className="text-gray-300">Instant payouts to wallet</span>
-                    </div>
-                    <div className="flex items-center space-x-3">
-                      <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                      <span className="text-gray-300">Performance bonuses at higher levels</span>
-                    </div>
-                    <div className="flex items-center space-x-3">
-                      <div className="w-2 h-2 bg-cyan-500 rounded-full"></div>
-                      <span className="text-gray-300">DLX mining rewards: 2 DLX/day (L1), 0.5 DLX/day (L2)</span>
-                    </div>
-                  </div>
-                </div>
+
 
                 {/* How It Works */}
                 <div className="crypto-card p-6">
@@ -802,7 +702,7 @@ const Referrals = () => {
                       <thead className="bg-gray-800">
                         <tr>
                           <th className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Referral</th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Level</th>
+
                           <th className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Activity</th>
                           <th className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Earned (DLX)</th>
                           <th className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Join Date</th>
@@ -827,7 +727,7 @@ const Referrals = () => {
                                 <div className="text-sm font-medium text-white">{name}</div>
                                 {email && <div className="text-xs text-gray-400">{email}</div>}
                               </td>
-                              <td className="px-6 py-4 whitespace-nowrap text-sm text-white">L{ref._level}</td>
+
                               <td className="px-6 py-4 whitespace-nowrap text-sm text-white">{activity}</td>
                               <td className="px-6 py-4 whitespace-nowrap text-sm text-cyan-400">{credited.toFixed(2)} DLX</td>
                               <td className="px-6 py-4 whitespace-nowrap text-sm text-white">{joined}</td>
@@ -867,21 +767,7 @@ const Referrals = () => {
                           <span className="text-xs px-2 py-1 rounded-full bg-green-900 text-green-200">{l1.hasPurchased ? 'Purchased' : 'Mining Active'}</span>
                         </div>
                         <div className="mt-4 ml-6 border-l border-gray-700 pl-6">
-                          {tracking.l2Referrals.filter(r => r.referredBy === l1.id).length > 0 ? (
-                            tracking.l2Referrals.filter(r => r.referredBy === l1.id).map(l2 => (
-                              <div key={l2.id} className="py-2">
-                                <div className="flex items-center justify-between">
-                                  <div>
-                                    <p className="text-white">{l2.name || l2.displayName || l2.email || l2.id}</p>
-                                    <p className="text-xs text-gray-400">Level 2</p>
-                                  </div>
-                                  <span className="text-xs px-2 py-1 rounded-full bg-green-900 text-green-200">{l2.hasPurchased ? 'Purchased' : 'Mining Active'}</span>
-                                </div>
-                              </div>
-                            ))
-                          ) : (
-                            <p className="text-xs text-gray-500">No level 2 referrals under this user</p>
-                          )}
+                          {/* No level 2 referrals under this user */}
                         </div>
                       </div>
                     ))
@@ -943,7 +829,7 @@ const Referrals = () => {
                                   ? 'bg-green-900 text-green-200'
                                   : 'bg-yellow-900 text-yellow-200'
                               }`}>
-                                {referral.hasPurchased ? 'Active' : 'Pending'}
+                                {referral.hasPurchased ? 'Active' : ''}
                               </span>
                             </td>
                             <td className="px-6 py-4 whitespace-nowrap text-sm text-white">

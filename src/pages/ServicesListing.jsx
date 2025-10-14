@@ -67,7 +67,7 @@ const ServicesListing = () => {
             seller: {
               name: 'Sarah Johnson',
               avatar: '👩‍🎨',
-              level: 'Top Rated Seller',
+              // level: 'Top Rated Seller',
               rating: 4.9
             },
             images: ['🎨', '🖌️', '✨'],
@@ -90,7 +90,7 @@ const ServicesListing = () => {
             seller: {
               name: 'Mike Wilson',
               avatar: '👨‍💼',
-              level: 'Level 2 Seller',
+              // level: 'Level 2 Seller',
               rating: 4.7
             },
             images: ['📈', '🎯', '📊'],
@@ -113,7 +113,7 @@ const ServicesListing = () => {
             seller: {
               name: 'Alex Chen',
               avatar: '👨‍💻',
-              level: 'Top Rated Seller',
+              // level: 'Top Rated Seller',
               rating: 4.9
             },
             images: ['📱', '⚡', '🚀'],
@@ -136,7 +136,7 @@ const ServicesListing = () => {
             seller: {
               name: 'Emma Davis',
               avatar: '👩‍✍️',
-              level: 'Level 1 Seller',
+              // level: 'Level 1 Seller',
               rating: 4.6
             },
             images: ['✍️', '📝', '💡'],
